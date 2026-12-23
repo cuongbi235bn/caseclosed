@@ -2,3 +2,5 @@
 .understand-anything/
 .vercel
 .env*
+
+output/release/

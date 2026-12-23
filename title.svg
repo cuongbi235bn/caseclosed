@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 15" shape-rendering="crispEdges">
+  <defs>
+    <path id="c" d="M1 0h6v1h1v2H5V2H3v6h2V7h3v2H7v1H1V9H0V1h1Z"/>
+    <path id="s" d="M1 0h6v1h1v2H5V2H3v2h4v1h1v4H7v1H1V9H0V7h3v1h2V6H1V5H0V1h1Z"/>
+    <path id="e" d="M0 0h7v2H3v2h3v2H3v2h4v2H0Z"/>
+    <g id="case" fill-rule="evenodd">
+      <use href="#c"/>
+      <path transform="translate(9)" d="M2 0h4v1h1v1h1v8H5V7H3v3H0V2h1V1h1ZM3 2v3h2V2Z"/>
+      <use href="#s" x="18"/><use href="#e" x="27"/>
+    </g>
+    <g id="closed" fill-rule="evenodd">
+      <use href="#c" x="36"/>
+      <path d="M45 0h3v8h4v2h-7Z M54 0h6v1h1v8h-1v1h-6V9h-1V1h1ZM56 2v6h2V2Z"/>
+      <use href="#s" x="62"/><use href="#e" x="71"/>
+      <path d="M79 0h6v1h1v1h1v6h-1v1h-1v1h-6ZM82 2v6h2V2Z"/>
+    </g>
+  </defs>
+  <g transform="translate(2 1)">
+    <g stroke="#03090c" stroke-width="1.8" fill="#03090c">
+      <use href="#case"/><use href="#closed"/><use href="#case" y="2"/><use href="#closed" y="2"/>
+    </g>
+    <use href="#case" y="1.4" fill="#738b86"/><use href="#closed" y="1.4" fill="#82281f"/>
+    <use href="#case" fill="#fff1d3"/><use href="#closed" fill="#ff543c"/>
+  </g>
+</svg>

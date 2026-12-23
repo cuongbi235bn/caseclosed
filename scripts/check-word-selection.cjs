@@ -3,20 +3,53 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (!/\bsrc\s*=/.test(match[1])) new Function(match[2]);
+const dir = path.join(__dirname, '../js');
+for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.js'))) {
+    new Function(fs.readFileSync(path.join(dir, file), 'utf8'));
 }
-const database = html.slice(html.indexOf('const rawWordDatabase ='), html.indexOf('/* --- 7. START GAME --- */'));
-const normalize = html.slice(html.indexOf('function normalizeWordKey('), html.indexOf('function updateTimerUI('));
-const selection = html.slice(html.indexOf('function shuffleArray('), html.indexOf('function rerollWords('));
+const database = fs.readFileSync(path.join(dir, 'words.js'), 'utf8');
 const context = vm.createContext({ assert, console });
-vm.runInContext(database + normalize + selection + `
+const englishSource = fs.readFileSync(path.join(dir, 'english-words.js'), 'utf8');
+vm.runInNewContext(englishSource + database + `
+    const terms = new Set();
+    for(const pair of rawWordDatabase) {
+        assert(pair.id >= 10000);
+        for(const word of [pair.a, pair.b]) {
+            assert(word && /^[a-z ]+$/i.test(word), word);
+            assert(!terms.has(word.toLowerCase()), word);
+            terms.add(word.toLowerCase());
+        }
+    }
+    assert.equal(terms.size,1050);
+    assert(c4WordDatabase.length>100);
+    assert.equal(pickBuiltInWordPair(true,[]).tier,'c4');
+    console.log('English pairs:', rawWordDatabase.length, 'C4:',c4WordDatabase.length);
+`,{isEnglish:true,assert,console});
+vm.runInContext(database + `
 let playedHistory = [], isDefuserMode = false;
 let civilianWordToGuess, spyWordToGuess, unassignedRoles, defuserPinCode;
 function saveData() {}
 assert.equal(normalizeWordKey('  CÀ   PHÊ  '), normalizeWordKey('cà phê'));
 assert.equal(customPairId('Trà', 'Cà phê'), customPairId('CÀ PHÊ', 'TRÀ'));
+assert(sameWord(' HOÁ  đơn', 'Hóa đơn') && sameWord('Thuỷ thủ', 'Thủy thủ'));
+assert(!sameWord('Má', 'Mã') && !sameWord('Cân', 'Can') && !sameWord('Bá đào', 'Ba đáo'));
+// The picker relies on each term appearing in exactly one pair.
+const terms = new Set();
+const ids = new Set();
+for (const { id, a, b, tier } of rawWordDatabase) {
+    assert(Number.isSafeInteger(id) && id >= 0 && !ids.has(id), 'Invalid or duplicate ID: ' + id);
+    ids.add(id);
+    assert(['chuan', 'c4'].includes(tier), 'Unknown tier: ' + tier);
+    for (const word of [a, b]) {
+        const key = normalizeWordKey(word);
+        assert.equal(word.toLocaleLowerCase('vi-VN'), key);
+        assert.match(key, /^[abcdeghiklmnopqrstuvxyđàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ ]+$/u);
+        assert(!terms.has(key), 'Repeated term: ' + word);
+        terms.add(key);
+    }
+}
+assert(c4WordDatabase.length > 1 && c4WordDatabase.length < rawWordDatabase.length);
+console.log('Checked', rawWordDatabase.length, 'pairs,', terms.size, 'unique terms,', c4WordDatabase.length, 'C4 pairs');
 for (const c4 of [false, true]) {
     isDefuserMode = c4;
     playedHistory = ['custom:keep'];
@@ -34,6 +67,15 @@ for (const c4 of [false, true]) {
     assert.deepEqual(playedHistory, ['custom:keep']);
 }
 isDefuserMode = false;
+// A room can exhaust its C4 pairs without clearing its regular pairs or the offline session.
+const regular = rawWordDatabase.find(pair => pair.tier === 'chuan');
+const room = [regular.id, ...c4WordDatabase.slice(1).map(pair => pair.id)];
+const last = pickBuiltInWordPair(true, room);
+assert.equal(last.id, c4WordDatabase[0].id);
+room.push(last.id);
+assert.equal(pickBuiltInWordPair(true, room).tier, 'c4');
+assert.deepEqual(room, [regular.id]);
+assert.deepEqual(playedHistory, ['custom:keep']);
 const custom = { a: 'Cà phê', b: 'Trà', id: customPairId('Cà phê', 'Trà') };
 for (const random of [0.1, 0.9]) {
     Math.random = () => random;

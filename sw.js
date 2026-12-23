@@ -1,7 +1,23 @@
-const CACHE_NAME = 'caseclosed-shell-v9';
+const CACHE_NAME = 'caseclosed-shell-v21';
 const APP_SHELL = [
-  './',
   './index.html',
+  './css/game.css',
+  './css/intro.css',
+  './css/arcade.css',
+  './menu.css',
+  './css/play.css',
+  './js/locale.js',
+  './js/core.js',
+  './js/music.js',
+  './js/words.js',
+  './js/offline.js',
+  './js/online.js',
+  './js/arcade.js',
+  './js/arcade-art.js',
+  './js/progress.js',
+  './js/reconnect.js',
+  './skyline.js',
+  './title.svg',
   './site.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
@@ -12,17 +28,13 @@ const APP_SHELL = [
   './fonts/pxiKyp0ihIEF2isQFJXGdg.woff2',
   './fonts/pxiKyp0ihIEF2isRFJXGdg.woff2',
   './fonts/pxiKyp0ihIEF2isfFJU.woff2',
-  './doorclose.mp3'
+  './js/english-words.js'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await Promise.allSettled(APP_SHELL.map(async (url) => {
-      const res = await fetch(new Request(url, { cache: 'reload' }));
-      if (!res.ok) throw new Error('precache ' + url);
-      await cache.put(url, res);
-    }));
+    await cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
@@ -42,14 +54,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate') {
+    const root = new URL('./', self.location).pathname;
+    if (url.pathname !== root && url.pathname !== root + 'index.html') return;
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put('./index.html', fresh.clone());
+        if (fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put('./index.html', fresh.clone()).catch(() => {});
+        }
         return fresh;
       } catch (e) {
-        const cached = await caches.match('./index.html', { ignoreSearch: true });
+        const cached = await caches.match('./index.html', { cacheName: CACHE_NAME });
         return cached || Response.error();
       }
     })());
@@ -57,17 +73,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith((async () => {
-    const cached = await caches.match(req, { ignoreSearch: true });
+    const cached = await caches.match(req, { cacheName: CACHE_NAME, ignoreSearch: true });
     if (cached) return cached;
-    try {
-      const fresh = await fetch(req);
-      if (fresh && fresh.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(req, fresh.clone());
-      }
-      return fresh;
-    } catch (e) {
-      return Response.error();
-    }
+    return fetch(req);
   })());
 });

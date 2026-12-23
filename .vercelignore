@@ -1,0 +1,9 @@
+**/*.mp3
+.env*
+scripts/
+output/
+icons/
+.playwright-cli/
+.understand-anything/
+js/relay-platform.js
+*.md

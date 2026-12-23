@@ -1,0 +1,420 @@
+/* --- CUTSCENE MO MAN: 6 PHAN CANH (v3) --- */
+#chase-screen { position: fixed; inset: 0; z-index: 10002; background: #0b0f1e; display: none; overflow: hidden; cursor: pointer; }
+#chase-screen.active { display: block; }
+#chase-screen.cs-shake { animation: csShake .28s steps(3) 1; }
+@keyframes csShake { 0% { transform: translate(3px, 2px); } 33% { transform: translate(-3px, -2px); } 66% { transform: translate(2px, -1px); } 100% { transform: none; } }
+.cs-scene { position: absolute; inset: 0; display: none; }
+.cs-scene.active { display: block; }
+#cs1 { background: linear-gradient(#0e1428 0%, #141c36 55%, #1b2340 100%); }
+#cs2, #cs3 { background: linear-gradient(#0d1226, #171e3a); }
+#cs4, #cs5 { background: linear-gradient(#0d1226, #151c36); }
+.cs-skyline-jag { position: absolute; left: 0; right: 0; height: 42%;
+    background: linear-gradient(#2c3558, #1d2440);
+    clip-path: polygon(0 100%, 0 60%, 5% 60%, 5% 36%, 11% 36%, 11% 56%, 17% 56%, 17% 24%, 24% 24%, 24% 48%, 30% 48%, 30% 28%, 37% 28%, 37% 52%, 44% 52%, 44% 18%, 51% 18%, 51% 42%, 58% 42%, 58% 30%, 65% 30%, 65% 50%, 72% 50%, 72% 24%, 79% 24%, 79% 46%, 86% 46%, 86% 32%, 93% 32%, 93% 55%, 100% 55%, 100% 100%); }
+.cs-windows { position: absolute; inset: 0; pointer-events: none;
+    background-image:
+        radial-gradient(rgba(255, 214, 130, .55) 1.6px, transparent 2.2px),
+        radial-gradient(rgba(150, 195, 255, .38) 1.6px, transparent 2.2px);
+    background-size: 27px 36px, 35px 48px;
+    background-position: 4px 6px, 17px 23px; }
+.cs-vignette { position: absolute; inset: 0; z-index: 42; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .38) 100%); }
+.cs-bar { position: absolute; left: 0; right: 0; height: 6.5vh; background: #000; z-index: 45; }
+.cs-bar-t { top: 0; } .cs-bar-b { bottom: 0; }
+.cs-dip { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 44; transition: opacity .2s ease-out; }
+.cs-dip.on { opacity: 1; }
+.chase-skip { position: absolute; bottom: 1.6%; right: 4%; color: #767684; font-size: 15px; letter-spacing: 2px; z-index: 50; }
+.cs-moon { position: absolute; top: 9%; right: 9%; width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f6efd4, #e2d4a4 60%, #c9b982);
+    box-shadow: 0 0 42px 12px rgba(244, 236, 205, .22), inset -8px -6px 0 rgba(31, 28, 22, .16); }
+
+.cs-lightning { position: absolute; inset: 0; background: #cdd6ff; opacity: 0; }
+#cs1.active .cs-lightning { animation: csLightning .85s steps(2) .15s 1; }
+@keyframes csLightning { 0% { opacity: 0; } 18% { opacity: .45; } 32% { opacity: .05; } 48% { opacity: .34; } 100% { opacity: 0; } }
+.cs-roof { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: #1b1726; border-top: 5px solid #322a44; }
+.cs-roofdoor { position: absolute; right: 12%; bottom: 24%; width: 54px; height: 84px; background: #2a2038; border: 4px solid #120d1c; border-bottom: none; transform-origin: bottom left; }
+#cs1.active .cs-roofdoor { animation: csDoorBurst .55s steps(4) 1.8s forwards; }
+@keyframes csDoorBurst { to { transform: rotate(-78deg) translate(-30px, -8px); opacity: .75; } }
+.cs1-phantom { position: absolute; right: 34%; bottom: calc(24% + 6px); }
+#cs1.active .cs1-phantom { animation: csBounce .6s steps(3) infinite alternate; }
+.cs1-gem { position: absolute; right: 33.8%; bottom: calc(24% + 70px);
+    filter: drop-shadow(0 0 6px rgba(90, 170, 255, .8)) drop-shadow(0 0 14px rgba(90, 170, 255, .45)); }
+#cs1.active .cs1-gem { animation: csGemToss 1.3s ease-in-out infinite alternate; }
+@keyframes csGemToss { from { transform: translateY(0); } to { transform: translateY(-30px); } }
+@keyframes csBounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+.cs1-black { position: absolute; bottom: calc(24% + 4px); transform: translateX(340%); }
+.cs1-b1 { right: 22%; } .cs1-b2 { right: 15%; bottom: calc(24% + 2px); } .cs1-b3 { right: 28%; bottom: calc(24% + 2px); }
+#cs1.active .cs1-b1 { animation: csBlackIn .45s steps(4) 2s forwards; }
+#cs1.active .cs1-b2 { animation: csBlackIn .45s steps(4) 2.2s forwards; }
+#cs1.active .cs1-b3 { animation: csBlackIn .45s steps(4) 2.4s forwards; }
+@keyframes csBlackIn { to { transform: translateX(0); } }
+
+.cs2-black { position: absolute; left: 4%; }
+.cs2-b1 { top: 42%; } .cs2-b2 { top: 46%; left: 1%; } .cs2-b3 { top: 39%; left: 8%; }
+.cs-muzzle { position: absolute; left: 13%; top: 46%; width: 20px; height: 14px; background: rgba(255, 226, 122, .85); opacity: 0;
+    clip-path: polygon(0 40%, 100% 0, 70% 50%, 100% 100%, 0 60%); }
+#cs2.active .cs-muzzle { animation: csMuzzle 1.6s steps(2) 2; }
+@keyframes csMuzzle { 0%, 55% { opacity: 0; } 62%, 100% { opacity: 1; } }
+.cs-bullet { position: absolute; left: 15%; top: 48%; width: 15px; height: 4px; background: rgba(247, 213, 29, .85);
+    box-shadow: -8px 0 6px rgba(247, 213, 29, .35); opacity: 0; }
+#cs2.active .cs-bu1 { animation: csBullet .55s linear 3; }
+#cs2.active .cs-bu2 { animation: csBullet .55s linear .15s 3; }
+#cs2.active .cs-bu3 { animation: csBullet .55s linear .3s 3; }
+@keyframes csBullet { 0% { opacity: .9; transform: translate(0, -6px); } 100% { opacity: .9; transform: translate(42vw, 26px); } }
+.cs2-swing { position: absolute; left: 46%; top: 4%; transform-origin: top center; transform: rotate(30deg); }
+.cs2-rope { position: absolute; left: 50%; top: 0; width: 3px; height: 210px; margin-left: -1px;
+    background: linear-gradient(#e8e2d0, #9a958a); transform: scaleY(0); transform-origin: top; }
+#cs2.active .cs2-rope { animation: csRopeShoot .25s steps(3) .5s forwards, csRopeOut .2s steps(2) 2.6s forwards; }
+@keyframes csRopeShoot { to { transform: scaleY(1); } }
+@keyframes csRopeOut { to { opacity: 0; } }
+.cs2-fly { position: absolute; top: 208px; left: 0; transform: translateX(-50%); }
+#cs2.active .cs2-swing { animation: csSwing 1.8s ease-in-out .75s forwards; }
+@keyframes csSwing { from { transform: rotate(30deg); } to { transform: rotate(-34deg); } }
+#cs2.active .cs2-fly { animation: csRelease 1.9s steps(10) 2.75s forwards; }
+@keyframes csRelease { 0% { transform: translateX(-50%) rotate(0); } 40% { transform: translate(9vw, -4vh) rotate(8deg); } 100% { transform: translate(26vw, 2vh) rotate(-8deg); } }
+.cs-glider { position: absolute; left: 50%; top: -32px; transform: translateX(-50%); width: 0; height: 0; opacity: 0;
+    border-left: 54px solid transparent; border-right: 54px solid transparent; border-bottom: 28px solid #ddd6c2;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,.5)); }
+#cs2.active .cs-glider { animation: csGliderIn .14s steps(2) 2.7s forwards; }
+#cs3 .cs-glider { opacity: 1; animation: none; }
+@keyframes csGliderIn { to { opacity: 1; } }
+
+.cs-street { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; background: #2b3140; border-top: 5px solid #4a5266; overflow: hidden; }
+.cs-street::after { content: ''; position: absolute; left: 0; right: 0; top: 40%; height: 4px;
+    background: repeating-linear-gradient(90deg, rgba(247, 213, 29, .55) 0 34px, transparent 34px 74px);
+    animation: csTrainScroll .5s linear infinite; }
+.cs3-ride { position: absolute; bottom: calc(16% + 2px); left: -16%; }
+#cs3.active .cs3-ride { animation: csRideIn .9s steps(8) .2s forwards, csKick .35s steps(3) 1.25s forwards; }
+@keyframes csRideIn { to { left: 34%; } }
+@keyframes csKick { to { transform: rotate(-16deg) translateX(14px); } }
+.cs-skate { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); width: 52px; height: 8px; background: #222; }
+.cs-flame { position: absolute; left: 100%; top: -4px; width: 30px; height: 12px; background: linear-gradient(90deg, rgba(99, 194, 255, .85), rgba(33, 150, 243, .5));
+    filter: blur(1px); animation: csFlame .14s steps(2) infinite; }
+@keyframes csFlame { 50% { transform: scaleX(.6) translateX(8px); } }
+.cs3-ball-wrap { position: absolute; left: 54%; bottom: calc(16% + 10px); }
+#cs3.active .cs3-ball-wrap { animation: csBallSoar 1.1s steps(11) 1.3s forwards; }
+@keyframes csBallSoar { to { transform: translate(37vw, -48vh) scale(.4) rotate(720deg); } }
+.cs3-ball-bob { filter: drop-shadow(0 0 8px rgba(247, 213, 29, .7)) drop-shadow(0 0 16px rgba(247, 213, 29, .35)); }
+#cs3.active .cs3-ball-bob { animation: csBallBob .35s steps(3) infinite alternate; }
+@keyframes csBallBob { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+.cs3-far { position: absolute; top: 10%; right: 4%; transform: scale(.55); opacity: 0; }
+#cs3.active .cs3-far { animation: csFarIn .25s steps(3) 1.95s forwards; }
+@keyframes csFarIn { to { opacity: .95; } }
+.cs3-impact { left: auto; right: 9%; top: 15%; transform: none; }
+#cs3.active .cs3-impact { animation: csImpact .4s steps(4) 2.35s forwards; }
+.cs-impact { position: absolute; width: 100px; height: 100px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, rgba(255, 228, 150, .8), rgba(255, 228, 150, 0) 68%); }
+@keyframes csImpact { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.7); } }
+.cs3-fall { position: absolute; top: 12%; right: 8%; opacity: 0; }
+#cs3.active .cs3-fall { animation: csFarFall 1.1s steps(9) 2.5s forwards; }
+@keyframes csFarFall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(7vw, 56vh) rotate(22deg); } }
+.cs3-train { position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: #3a4557; border-top: 6px solid #97a3b4; opacity: 0; overflow: hidden; }
+#cs3.active .cs3-train { animation: csTrainIn .4s steps(4) 2.8s forwards; }
+@keyframes csTrainIn { to { opacity: 1; } }
+
+.cs-citylights { position: absolute; inset: 0 0 30% 0; opacity: .5;
+    background-image: radial-gradient(2px 2px at 40px 60px, #f7d51d 50%, transparent 51%),
+        radial-gradient(2px 2px at 160px 110px, #e76e55 50%, transparent 51%),
+        radial-gradient(3px 3px at 260px 40px, #f0e6c8 50%, transparent 51%),
+        radial-gradient(2px 2px at 340px 130px, #3498db 50%, transparent 51%);
+    background-size: 400px 180px; }
+#cs4.active .cs-citylights, #cs5.active .cs-citylights { animation: csCityScroll .3s linear infinite; }
+@keyframes csCityScroll { to { transform: translateX(-400px); } }
+.cs-train { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; background: #3a4557; border-top: 7px solid #97a3b4; overflow: hidden; }
+.cs-train-windows { position: absolute; inset: 12px 0;
+    background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(205, 225, 255, .13) 46px 96px);
+    animation: csTrainScroll .55s linear infinite; }
+@keyframes csTrainScroll { to { transform: translateX(-142px); } }
+.cs-sign { position: absolute; bottom: 34%; width: 32px; height: 32px; background: #e8c447; border: 4px solid #a34d1d;
+    transform: rotate(45deg); opacity: 0; z-index: 1; }
+#cs4.active .cs-sg1 { animation: csSignSweep 1.2s linear infinite; }
+#cs4.active .cs-sg2 { animation: csSignSweep 1.2s linear .4s infinite; }
+#cs4.active .cs-sg3 { animation: csSignSweep 1.2s linear .8s infinite; }
+@keyframes csSignSweep { 0% { opacity: .95; left: 106%; } 97% { opacity: .95; } 100% { opacity: 0; left: -12%; } }
+.cs-dust { position: absolute; bottom: calc(32% + 4px); width: 12px; height: 12px; border-radius: 50%; background: rgba(170, 170, 190, .5); opacity: 0; }
+#cs4.active .cs-du1 { left: 30%; animation: csDust .55s steps(4) infinite; }
+#cs4.active .cs-du2 { left: 52%; animation: csDust .55s steps(4) .25s infinite; }
+@keyframes csDust { 0% { opacity: .55; transform: translate(0, 0) scale(.5); } 100% { opacity: 0; transform: translate(-46px, -14px) scale(1.4); } }
+.cs4-phantom { position: absolute; bottom: calc(32% + 4px); left: 56%; }
+#cs4.active .cs4-phantom { animation: csRunBob .34s steps(3) infinite alternate; }
+@keyframes csRunBob { from { transform: translateX(0) rotate(-2deg); } to { transform: translateX(-26px) rotate(2deg); } }
+.cs4-dan-unit { position: absolute; bottom: calc(32% + 4px); left: 34%; }
+#cs4.active .cs4-dan-unit { animation: csRunBob .34s steps(3) .1s infinite alternate; }
+.cs-skate { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); width: 52px; height: 8px; background: #222; }
+.cs-flame { position: absolute; left: 100%; top: -4px; width: 30px; height: 12px; background: linear-gradient(90deg, rgba(99, 194, 255, .85), rgba(33, 150, 243, .5));
+    filter: blur(1px); animation: csFlame .14s steps(2) infinite; }
+@keyframes csFlame { 50% { transform: scaleX(.6) translateX(8px); } }
+
+.cs-overpass { position: absolute; left: 0; bottom: 0; width: 60%; height: 13%; background: #2c3344; border-top: 5px solid #46506a;
+    background-image: repeating-linear-gradient(90deg, transparent 0 70px, rgba(0, 0, 0, .3) 70px 84px); }
+.cs-car { position: absolute; bottom: 11.5%; left: -34%; width: 104px; height: 26px; background: #14141d;
+    border: 3px solid #000; border-radius: 8px 18px 4px 4px; }
+#cs5.active .cs-car { animation: csCarIn 1s steps(9) .15s forwards; }
+@keyframes csCarIn { to { left: 6%; } }
+.cs-car-top { position: absolute; left: 18px; top: -16px; width: 50px; height: 17px; background: #1e1e2c;
+    border: 3px solid #000; border-bottom: none; border-radius: 6px 10px 0 0; }
+.cs-wheel { position: absolute; bottom: -9px; width: 18px; height: 18px; background: #000; border: 3px solid #41414f; border-radius: 50%; }
+.cs-w1 { left: 12px; } .cs-w2 { right: 16px; }
+.cs-headlight { position: absolute; right: -16px; top: 5px; width: 18px; height: 6px; background: rgba(255, 240, 190, .7); }
+.cs5-bg1 { position: absolute; left: 24px; top: -36px; }
+.cs5-bg2 { position: absolute; left: 54px; top: -32px; }
+.cs-m3 { left: 9%; top: 20%; } .cs-m4 { left: 12%; top: 18%; }
+#cs5.active .cs-m3, #cs5.active .cs-m4 { animation: csMuzzle 1.6s steps(2) 3; }
+.cs-dbullet { position: absolute; width: 14px; height: 4px; background: rgba(247, 213, 29, .85); opacity: 0;
+    box-shadow: -8px 0 5px rgba(247, 213, 29, .3); transform: rotate(-30deg); }
+.cs-db1 { left: 11%; bottom: 26%; } .cs-db2 { left: 14%; bottom: 24%; }
+#cs5.active .cs-db1 { animation: csDBullet .55s linear 1.2s 3; }
+#cs5.active .cs-db2 { animation: csDBullet .55s linear 1.4s 3; }
+@keyframes csDBullet { 0% { opacity: .9; } 100% { opacity: .9; transform: rotate(-30deg) translate(30vw, -40vh); } }
+.cs-searchlight { position: absolute; top: 16%; right: 9%; width: 150px; height: 300px; opacity: 0;
+    background: linear-gradient(rgba(255, 240, 190, .12), rgba(255, 240, 190, 0));
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); transform: rotate(14deg); }
+#cs5.active .cs-searchlight { animation: csSearchIn .8s steps(5) 1s forwards; }
+@keyframes csSearchIn { to { opacity: 1; } }
+.cs-rotor { position: absolute; top: 11%; right: 5%; width: 190px; height: 5px; background: rgba(170, 170, 187, .85); opacity: 0; }
+#cs5.active .cs-rotor { opacity: 1; animation: csRotor .16s linear infinite; }
+@keyframes csRotor { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.15); } }
+.cs5-heli { position: absolute; top: 12%; right: -30%; }
+#cs5.active .cs5-heli { animation: csHeliIn 1.1s steps(8) .3s forwards; }
+@keyframes csHeliIn { to { right: 7%; } }
+.cs-vbullet { position: absolute; width: 4px; height: 15px; background: rgba(247, 213, 29, .85); opacity: 0;
+    box-shadow: 0 -8px 5px rgba(247, 213, 29, .3); }
+.cs-vb1 { top: 22%; right: 13%; } .cs-vb2 { top: 22%; right: 11%; } .cs-vb3 { top: 22%; right: 15%; }
+#cs5.active .cs-vb1 { animation: csVBullet .32s linear 2.2s 4; }
+#cs5.active .cs-vb2 { animation: csVBullet .32s linear 2.31s 4; }
+#cs5.active .cs-vb3 { animation: csVBullet .32s linear 2.42s 4; }
+@keyframes csVBullet { 0% { opacity: .9; transform: translateY(0); } 100% { opacity: .9; transform: translateY(42vh); } }
+.cs-m2 { left: auto; right: 12%; top: 20%; position: absolute; }
+#cs5.active .cs-m2 { animation: csMuzzle 1.6s steps(2) 3; }
+.cs-spark { position: absolute; bottom: calc(32% + 2px); width: 10px; height: 10px; opacity: 0;
+    background: radial-gradient(circle, #ffe27a 30%, transparent 70%); }
+.cs-sp1 { left: 20%; } .cs-sp2 { left: 66%; }
+#cs5.active .cs-sp1 { animation: csSpark .5s steps(2) 2.4s 3; }
+#cs5.active .cs-sp2 { animation: csSpark .5s steps(2) 2.9s 3; }
+@keyframes csSpark { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
+.cs5-phantom { position: absolute; bottom: calc(32% + 4px); left: 56%; }
+#cs5.active .cs5-phantom { animation: csRunBob .34s steps(3) infinite alternate; }
+.cs5-dan { position: absolute; bottom: calc(32% + 4px); left: 34%; }
+#cs5.active .cs5-dan { animation: csRunBob .34s steps(3) .1s infinite alternate; }
+.cs-smoke { position: absolute; left: 58%; bottom: calc(32% + 30px); width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(154, 154, 170, .65); opacity: 0; }
+#cs5.active .cs-sm1 { animation: csSmoke .95s steps(5) 3s forwards; }
+#cs5.active .cs-sm2 { animation: csSmoke .95s steps(5) 3.25s forwards; }
+#cs5.active .cs-sm3 { animation: csSmoke .95s steps(5) 3.5s forwards; }
+@keyframes csSmoke { 0% { opacity: .7; transform: scale(.4); } 100% { opacity: 0; transform: scale(3) translateY(-30px); } }
+.cs-debris { position: absolute; left: 44%; bottom: calc(32% + 8px); width: 26px; height: 12px; background: #7d8794; border: 2px solid #4a525c; opacity: 0; }
+#cs5.active .cs-debris { animation: csDebris .6s steps(7) 3.4s forwards; }
+@keyframes csDebris { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(33vw, -44vh) rotate(320deg); } }
+.cs-impact-heli { position: absolute; top: 14%; right: 9%; width: 110px; height: 110px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, rgba(255, 200, 120, .8), rgba(255, 200, 120, 0) 68%);
+    transform: translate(50%, 0) scale(.3); }
+#cs5.active .cs-impact-heli { animation: csImpact .4s steps(4) 3.95s forwards; }
+.cs-helismoke { position: absolute; top: 15%; right: 10%; width: 22px; height: 22px; border-radius: 50%; background: rgba(136, 136, 136, .6); opacity: 0; }
+#cs5.active .cs-helismoke { animation: csSmoke 1.1s steps(5) 4.1s infinite; }
+#cs5.active.cs-slowmo .cs-scene * { animation-play-state: paused !important; }
+#cs5.cs-slowmo { transform: scale(1.06); filter: saturate(.45) brightness(.94); transition: transform .3s, filter .3s; }
+.cs-tunnel { position: absolute; top: 0; bottom: 0; width: 0; background: #000; z-index: 20; }
+.cs-tunnel-l { left: 0; } .cs-tunnel-r { right: 0; }
+#cs5.active .cs-tunnel-l { animation: csTunnel .5s steps(6) 4.9s forwards; }
+#cs5.active .cs-tunnel-r { animation: csTunnel .5s steps(6) 4.9s forwards; }
+@keyframes csTunnel { to { width: 56%; } }
+
+#cs6 { background: #000; }
+.cs-mag { position: absolute; left: 50%; top: 44%; width: 150px; height: 150px; border: 14px solid rgba(232, 230, 224, .06);
+    border-radius: 50%; transform: translate(-50%, -50%); }
+.cs-mag::after { content: ''; position: absolute; right: -46px; bottom: -46px; width: 60px; height: 14px;
+    background: rgba(232, 230, 224, .06); transform: rotate(45deg); border-radius: 7px; }
+.cs-card { position: absolute; right: 22%; top: 30%; width: 74px; height: 106px; border: 3px solid rgba(232, 230, 224, .06);
+    background: rgba(168, 39, 31, .05); transform: rotate(14deg); }
+#cs6-particles { position: absolute; inset: 0; }
+#cs6-particles span { position: absolute; left: 50%; top: 46%; width: 8px; height: 8px;
+    animation: csParticle 1.15s steps(8) forwards; }
+@keyframes csParticle { from { transform: translate(var(--px), var(--py)); opacity: 1; } to { transform: translate(0, 0) scale(.3); opacity: .9; } }
+.cs-ring { position: absolute; left: 50%; top: 46%; width: 24px; height: 24px; border: 4px solid rgba(232, 230, 224, .65);
+    border-radius: 50%; opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+#cs6 .cs-ring.show { animation: csRing .5s steps(5) forwards; }
+@keyframes csRing { from { opacity: .8; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(10); } }
+.cs5-title { position: absolute; left: 0; right: 0; top: 40%; text-align: center; opacity: 0;
+    font-size: clamp(42px, 8.6vw, 90px); letter-spacing: 10px; text-shadow: 4px 4px 0 #000, 7px 7px 0 rgba(0, 0, 0, .55); }
+.cs5-title .t1 { color: #e8e6e0; }
+.cs5-title .t2 { color: #c23b2e; }
+.cs5-title.show { animation: csTitleSlam .4s steps(4) forwards; }
+@keyframes csTitleSlam { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
+.cs5-sub { position: absolute; left: 0; right: 0; top: 57%; text-align: center;
+    color: #d8b83a; font-size: 25px; letter-spacing: 6px; opacity: 0; }
+.cs5-sub.show { opacity: 1; animation: blinkerAnim 1.1s steps(2) infinite; }
+
+/* --- CAMERA CUONG PHIM: MO RUT GOC NHIN THEO CANH --- */
+.cs-world { position: absolute; inset: 0; will-change: transform; }
+#chase-screen.active .cs-bar-t { animation: csBarInT .5s steps(5) both; }
+#chase-screen.active .cs-bar-b { animation: csBarInB .5s steps(5) both; }
+@keyframes csBarInT { from { transform: translateY(-101%); } to { transform: none; } }
+@keyframes csBarInB { from { transform: translateY(101%); } to { transform: none; } }
+
+/* CS1 — san mai: push-in cham, cat can canh bon ao den pha cua */
+#cs1.active .cs-world { animation:
+    camPushIn 2.3s steps(7) forwards,
+    camSnapDoor .34s steps(4) 2.44s forwards; }
+@keyframes camPushIn {
+    from { transform: scale(1.03) translate(0.6%, 0.4%); }
+    to   { transform: scale(1.13) translate(-0.9%, 0.9%); } }
+@keyframes camSnapDoor {
+    from { transform: scale(1.13) translate(-0.9%, 0.9%); }
+    to   { transform: scale(1.38) translate(-24%, 5%); } }
+
+/* CS2 — dan vut: camera lia theo dan, nang len khi kid tung minh */
+#cs2.active .cs-world { animation:
+    camWhipPan 1.15s steps(5) forwards,
+    camTiltUp 1s steps(4) 2.72s forwards; }
+@keyframes camWhipPan {
+    from { transform: scale(1.08) rotate(-1.3deg) translateX(2.2%); }
+    to   { transform: scale(1.08) rotate(-1.3deg) translateX(-1.8%); } }
+@keyframes camTiltUp {
+    from { transform: scale(1.08) rotate(-1.3deg) translateX(-1.8%); }
+    to   { transform: scale(1.14) rotate(0.7deg) translate(-1%, -3.4%); } }
+
+/* CS3 — goc thap dang nang: hem tu cao xuong mat dat, roi lia nhe theo tau hoa */
+#cs3.active .cs-world { transform-origin: 50% 85%; animation:
+    camLowAngle 1.25s steps(6) forwards,
+    camPanTrain .9s steps(4) 2.8s forwards; }
+@keyframes camLowAngle {
+    from { transform: scale(1.17) translateY(4.5%); }
+    to   { transform: scale(1.02) translateY(0.4%); } }
+@keyframes camPanTrain {
+    from { transform: scale(1.02) translateY(0.4%); }
+    to   { transform: scale(1.02) translateX(-2.2%) translateY(0.4%); } }
+
+/* CS4 — chay bo tren mai tau: tracking ngang lien huc */
+#cs4.active .cs-world { animation: camTrackRun 1.5s steps(6) infinite alternate; }
+@keyframes camTrackRun {
+    from { transform: scale(1.07) rotate(0.5deg) translateX(1.3%); }
+    to   { transform: scale(1.09) rotate(-0.4deg) translateX(-1.3%); } }
+
+/* CS5 — nghich dao Nga Lan: dutch tilt lien tuc, don trum luc tru dien */
+#cs5.active .cs-world { transform-origin: 60% 40%; animation:
+    camDutchDrift 3.9s steps(9) forwards,
+    camPunchImpact .5s steps(3) 3.95s forwards; }
+@keyframes camDutchDrift {
+    from { transform: scale(1.07) rotate(-2deg) translate(1%, 0.6%); }
+    to   { transform: scale(1.1) rotate(-1.2deg) translate(-1.2%, -0.8%); } }
+@keyframes camPunchImpact {
+    from { transform: scale(1.1) rotate(-1.2deg) translate(-1.2%, -0.8%); }
+    to   { transform: scale(1.28) rotate(-2.6deg) translate(-2%, 1.4%); } }
+
+/* CS6 — tam bia: ha zoom tu tu de tua tieu de */
+#cs6.active .cs-world { animation: camSettleOut 3.2s steps(10) forwards; }
+@keyframes camSettleOut { from { transform: scale(1.18); } to { transform: scale(1); } }
+
+/* --- CUT-IN ANIME: MAT + SUNG BAI + POV MONOCLE --- */
+.cs-cutin { position: absolute; inset: 0; z-index: 43; display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, #12121c 0 34%, #07070d 62%); overflow: hidden; }
+.cs-cutin.show { visibility: visible; animation: cutinPop .9s steps(8) forwards; }
+@keyframes cutinPop { 0% { opacity: 0; transform: scale(1.28); } 12% { opacity: 1; } 24% { transform: scale(1); } 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.05); } }
+.anime-lines { position: absolute; inset: -24%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(210, 220, 255, .1) 0deg 2.4deg, transparent 2.4deg 7.2deg);
+    animation: linesSpin 2.6s linear infinite; }
+.anime-lines.rev { animation-direction: reverse; }
+@keyframes linesSpin { to { transform: rotate(360deg); } }
+.monocle-ring { position: absolute; left: 50%; top: 50%; width: 208px; height: 208px;
+    transform: translate(calc(-50% - 12px), -50%); border: 6px solid #dfe6ff; border-radius: 50%;
+    box-shadow: 0 0 20px rgba(190, 215, 255, .5), inset 0 0 16px rgba(190, 215, 255, .28); }
+.eye-glint { position: absolute; left: 22%; top: 43%; width: 20%; height: 9%; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent); transform: rotate(-24deg); }
+.cs-cutin.show .eye-glint { animation: eyeGlint .5s steps(4) .18s 2; }
+@keyframes eyeGlint { 0% { opacity: 0; transform: rotate(-24deg) translateX(-20%); } 30% { opacity: .95; } 100% { opacity: 0; transform: rotate(-24deg) translateX(200%); } }
+.eye-star { position: absolute; left: calc(50% - 44px); top: calc(50% - 14px); width: 26px; height: 26px; background: #fff; opacity: 0;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.cs-cutin.show .eye-star { animation: starBlink .28s steps(2) .2s 3; }
+@keyframes starBlink { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+/* Bien the Áo đen — mat quyen rua do */
+#cutin-eye.evil { background: radial-gradient(circle at 50% 50%, #1c0a0e 0 34%, #0d0507 62%); }
+#cutin-eye.evil .monocle-ring { display: none; }
+#cutin-eye.evil .anime-lines { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 60, 40, .13) 0deg 2.4deg, transparent 2.4deg 7.2deg); }
+#cutin-eye.evil .eye-star { background: #ff5340; }
+
+#cutin-gun .gun-wrap { position: absolute; right: 13%; bottom: 15%; transform: rotate(-24deg); }
+.gun-flash { position: absolute; right: -50px; top: -14px; width: 92px; height: 62px; background: #ffe27a; opacity: 0;
+    clip-path: polygon(0 50%, 28% 0, 34% 38%, 55% 8%, 58% 40%, 100% 30%, 66% 55%, 100% 78%, 58% 66%, 52% 100%, 36% 62%, 22% 88%); }
+#cutin-gun.show .gun-flash { animation: gunFlash .5s steps(2) .12s 2; }
+@keyframes gunFlash { 0%, 100% { opacity: 0; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
+.cutin-card { position: absolute; right: 17%; bottom: 56%; opacity: 0; }
+#cutin-gun.show .cutin-card.cc1 { animation: ccFly .55s steps(6) .2s forwards; }
+#cutin-gun.show .cutin-card.cc2 { animation: ccFly .55s steps(6) .34s forwards; }
+@keyframes ccFly { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(-48vw, -30vh) rotate(-560deg); } }
+
+/* Calling card cua Sieu Trom — "I WILL STEAL YOUR HEART TONIGHT" */
+.calling-card { position: absolute; left: 31%; top: 22%; width: 250px; padding: 13px 15px 11px; background: #f5f2e8;
+    color: #17130e; border: 3px solid #17130e; box-shadow: 6px 6px 0 rgba(0, 0, 0, .5); transform: rotate(-7deg);
+    opacity: 0; pointer-events: none; }
+#cutin-gun.show .calling-card { animation: ccCardPop 1.05s steps(7) .28s forwards; }
+@keyframes ccCardPop { 0% { opacity: 0; transform: rotate(-7deg) translate(70px, 130px) scale(.35); } 16% { opacity: 1; transform: rotate(-7deg) translate(0, 0) scale(1.08); } 30% { opacity: 1; transform: rotate(-7deg) scale(1); } 76% { opacity: 1; transform: rotate(-7deg) scale(1); } 100% { opacity: 0; transform: rotate(-18deg) translate(-42vw, -28vh) scale(.92); } }
+.calling-card .cc-text { font-size: 22px; line-height: 1.2; letter-spacing: 1px; }
+.calling-card .cc-sign { display: flex; align-items: center; margin-top: 9px; font-size: 19px; letter-spacing: 2px; }
+.cc-heart { display: inline-block; position: relative; width: 15px; height: 14px; margin-right: 7px; }
+.cc-heart::before, .cc-heart::after { content: ""; position: absolute; top: 0; width: 9px; height: 13px; border-radius: 9px 9px 0 0; background: #17130e; }
+.cc-heart::before { left: 8px; transform: rotate(-45deg); transform-origin: 0 100%; }
+.cc-heart::after { left: -2px; transform: rotate(45deg); transform-origin: 100% 100%; }
+.calling-card canvas { position: absolute; right: 6px; bottom: 6px; }
+
+/* POV thu nhat qua monocle cua Sieu Trom */
+.cs-pov { position: absolute; inset: 0; z-index: 43; opacity: 0; visibility: hidden; pointer-events: none;
+    background: linear-gradient(#0a0f22, #101830 60%, #1a2340); overflow: hidden; }
+.cs-pov.show { visibility: visible; animation: povIn 1.05s steps(7) forwards; }
+@keyframes povIn { 0% { opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+.pov-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 32%;
+    background: repeating-linear-gradient(90deg, #141a2e 0 46px, #0d1224 46px 92px);
+    animation: povGround .38s linear infinite; }
+@keyframes povGround { to { background-position: -92px 0; } }
+.pov-streaks { position: absolute; inset: 0; }
+.pov-streaks i { position: absolute; right: -130px; width: 96px; height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(210, 225, 255, .75), transparent); animation: povStreak .5s linear infinite; }
+.pov-streaks i:nth-child(1) { top: 26%; }
+.pov-streaks i:nth-child(2) { top: 38%; width: 140px; animation-delay: .1s; animation-duration: .42s; }
+.pov-streaks i:nth-child(3) { top: 52%; animation-delay: .22s; }
+.pov-streaks i:nth-child(4) { top: 64%; width: 120px; animation-delay: .05s; animation-duration: .44s; }
+.pov-streaks i:nth-child(5) { top: 76%; animation-delay: .3s; }
+@keyframes povStreak { to { transform: translateX(-130vw); } }
+.pov-glove { position: absolute; bottom: 16%; }
+.pov-glove.l { left: 24%; transform: rotate(16deg); }
+.pov-glove.r { right: 24%; transform: scaleX(-1) rotate(16deg); }
+.cs-pov.show .pov-glove canvas { animation: gloveGrip .4s steps(2) infinite alternate; }
+@keyframes gloveGrip { to { transform: translateY(-7px); } }
+.pov-ring { position: absolute; left: 50%; top: 46%; width: 118vmin; height: 118vmin;
+    transform: translate(-50%, -50%); border: 5px solid rgba(223, 230, 255, .5); border-radius: 50%;
+    box-shadow: 0 0 28px rgba(190, 215, 255, .25); }
+.pov-mask { position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 46%, transparent 50%, rgba(4, 4, 10, .94) 55%); }
+
+/* --- POLISH TUNG CANH --- */
+.cs1-spark { position: absolute; right: 32.4%; bottom: calc(24% + 98px); width: 14px; height: 14px; background: #fff; opacity: 0;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+#cs1.active .cs1-spark { animation: starBlink .3s steps(2) 1.25s 2; }
+#cs1.active .cs-moon { animation: moonPulse 2.2s steps(4) infinite; }
+@keyframes moonPulse { 0%, 100% { box-shadow: 0 0 42px 12px rgba(244, 236, 205, .22), inset -8px -6px 0 rgba(31, 28, 22, .16); } 50% { box-shadow: 0 0 58px 18px rgba(244, 236, 205, .32), inset -8px -6px 0 rgba(31, 28, 22, .16); } }
+
+.cs-shell { position: absolute; left: 14%; top: 44%; width: 5px; height: 3px; background: #f7d51d; opacity: 0; }
+#cs2.active .cs-sh1 { animation: csShell .5s steps(4) .62s 2; }
+#cs2.active .cs-sh2 { animation: csShell .5s steps(4) .8s 2; }
+@keyframes csShell { 0% { opacity: 1; transform: translate(0, 0); } 55% { opacity: 1; transform: translate(16px, -14px) rotate(200deg); } 100% { opacity: 0; transform: translate(24px, 8px) rotate(340deg); } }
+.cs2-card { position: absolute; left: 52%; top: 34%; opacity: 0; }
+#cs2.active .cs2-c1 { animation: cs2CardFly .6s steps(7) 2.78s forwards; }
+#cs2.active .cs2-c2 { animation: cs2CardFly .6s steps(7) 2.9s forwards; }
+#cs2.active .cs2-c3 { animation: cs2CardFly .6s steps(7) 3.02s forwards; }
+@keyframes cs2CardFly { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(-46vw, 15vh) rotate(-620deg); } }
+#cs2.active .cs2-b1 { animation: csFlinch .35s steps(2) 3.38s; }
+#cs2.active .cs2-b2 { animation: csFlinch .35s steps(2) 3.5s; }
+#cs2.active .cs2-b3 { animation: csFlinch .35s steps(2) 3.62s; }
+@keyframes csFlinch { 0%, 100% { transform: none; } 40% { transform: translate(-7px, 2px) rotate(-6deg); } }
+
+.cs-streak { position: absolute; right: -100px; width: 66px; height: 3px; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(220, 230, 255, .6), transparent); }
+#cs4.active .cs-st1 { top: 38%; animation: csStreak .55s linear infinite; }
+#cs4.active .cs-st2 { top: 47%; width: 92px; animation: csStreak .45s linear .12s infinite; }
+#cs4.active .cs-st3 { top: 55%; animation: csStreak .6s linear .25s infinite; }
+@keyframes csStreak { 0% { opacity: .7; transform: translateX(0); } 100% { opacity: .7; transform: translateX(-122vw); } }
+
+.cs-beacon { position: absolute; left: 36px; top: -22px; width: 14px; height: 5px; background: #e74c3c; z-index: 2;
+    box-shadow: 0 0 10px 3px rgba(231, 76, 60, .7); }
+#cs5.active .cs-beacon { animation: csBeacon .34s steps(1) infinite; }
+@keyframes csBeacon { 0%, 49% { background: #e74c3c; box-shadow: 0 0 10px 3px rgba(231, 76, 60, .7); } 50%, 100% { background: #3498db; box-shadow: 0 0 10px 3px rgba(52, 152, 219, .7); } }
