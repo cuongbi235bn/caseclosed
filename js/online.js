@@ -14,6 +14,20 @@ const ONLINE = {
 // Mọi hạn giờ tính theo đồng hồ chủ phòng. Máy khách bù phần lệch của máy mình.
 function hostNow() { return Date.now() + ONLINE.clockOffset; }
 
+// Đa số mạng nối thẳng được nhờ STUN. Mạng chặn nối thẳng, như một số mạng 4G, cần đi qua máy chủ chuyển tiếp.
+// PeerJS đọc lại đối tượng này mỗi lần mở kết nối.
+const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+let relayLoad = null, relayUntil = 0;
+function loadRelay() {
+    if (Date.now() < relayUntil) return relayLoad;
+    relayUntil = Date.now() + 3600000;
+    const load = fetch('./api/turn')
+        .then((r) => r.ok ? r.json() : Promise.reject())
+        .then((d) => { rtcConfig.iceServers = d.iceServers; })
+        .catch(() => { relayUntil = 0; }); // không có chuyển tiếp thì vẫn thử nối thẳng
+    return relayLoad = Promise.race([load, new Promise((done) => setTimeout(done, 4000))]);
+}
+
 function onlineStatus(msg) { const el = document.getElementById('online-status'); if (el) el.innerText = msg || ''; }
 function onlineCodeGen() { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
 function onlineGetPlayer(id) { return ONLINE.players.find((p) => p.id === id) || null; }
@@ -33,7 +47,8 @@ function hostCreateRoom(restore = null) {
     ONLINE.isHost = true; ONLINE.myName = name; ONLINE.phase = 'lobby';
     ONLINE.code = restore ? restore.code : onlineCodeGen();
     ONLINE.wordHistory = [];
-    const peer = new Peer('caseclosed-' + ONLINE.code, { debug: 0 });
+    loadRelay();
+    const peer = new Peer('caseclosed-' + ONLINE.code, { debug: 0, config: rtcConfig });
     ONLINE.peer = peer;
     peer.on('disconnected', () => {
         if (peer === ONLINE.peer) scheduleRoomRetry();
@@ -76,12 +91,15 @@ function clientJoinRoom(ticket = null) {
     ONLINE.isHost = false; ONLINE.myName = name; ONLINE.code = code;
     if (!ticket) resetRoomRecovery();
     watchConnection();
-    const peer = new Peer({ debug: 0 });
+    loadRelay();
+    const peer = new Peer({ debug: 0, config: rtcConfig });
     ONLINE.peer = peer;
-    peer.on('open', (id) => {
+    peer.on('open', async (id) => {
         if (peer !== ONLINE.peer) return;
         // Khi nối lại, chỗ ngồi vẫn mang ID cũ cho tới lúc chủ phòng trả lời.
         if (!ticket) ONLINE.myId = id;
+        await loadRelay();
+        if (peer !== ONLINE.peer || peer.disconnected) return;
         const conn = peer.connect('caseclosed-' + code, { reliable: true });
         ONLINE.hostConn = conn;
         conn.on('open', () => conn.send(ticket ? {t:'rejoin', token:ticket.token} : {t:'join', name}));

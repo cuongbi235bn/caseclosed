@@ -16,9 +16,13 @@ Các tệp nằm trong `output/release`. Dùng gói ZIP mới nhất. Tránh t�
 
 1. Chọn một trong hai gói CASECLOSED để giữ chung một địa chỉ cho các phòng. Giải nén lên hosting tĩnh hỗ trợ HTTPS, đặt index.html ở thư mục gốc của trang game và giữ nguyên cấu trúc thư mục. Nếu cổng phát hành nhận ZIP HTML5, tải nguyên gói ZIP đó lên.
 2. Dùng `?lang=en` hoặc `?lang=vi` sau địa chỉ để chia sẻ một ngôn ngữ cụ thể. Nút EN hoặc VI lưu lựa chọn. Chủ phòng chọn bộ từ, mỗi khách có thể dùng giao diện riêng. Mã mời sẽ dẫn đến đúng trang khi chủ phòng mở bản web công khai. Đường dẫn file trên máy tính chỉ phục vụ chơi tại máy.
-3. Kiểm tra đường dẫn mời trên hai thiết bị thật khác mạng, quyền âm thanh sau khi chạm, thao tác nối lại và chơi ngoại tuyến. Phòng online dùng PeerJS và WebRTC. Chủ phòng cần duy trì kết nối. Chưa có máy chủ chuyển tiếp riêng hay ghép phòng công khai.
+3. Kiểm tra đường dẫn mời trên hai thiết bị thật khác mạng, quyền âm thanh sau khi chạm, thao tác nối lại và chơi ngoại tuyến. Phòng online dùng PeerJS và WebRTC. Chủ phòng cần duy trì kết nối. Bản trên Vercel có máy chủ chuyển tiếp cho mạng không nối thẳng được, xem mục Máy chủ chuyển tiếp. Các gói ZIP đặt ở nơi khác chỉ nối thẳng. Chưa có ghép phòng công khai.
 4. Tự xác nhận tên thương mại, quyền sử dụng hình nhân vật gốc, các tài sản còn lại và thông tin chủ phát hành trước khi nộp. Giữ thư mục licenses và THIRD_PARTY_NOTICES.txt trong gói. Hai âm thanh MP3 cũ không nằm trong các bản phát hành.
 5. Điền địa chỉ liên hệ thật, đối tượng độ tuổi, kênh hỗ trợ và chính sách dữ liệu phù hợp với nơi phát hành. Mục Quyền riêng tư trong trò chơi mô tả bản web hiện tại. Nếu dùng SDK, cập nhật thông tin về đối tác, dữ liệu và lựa chọn đồng ý theo quy trình của nền tảng.
+
+## Máy chủ chuyển tiếp
+
+`api/turn.js` chạy trên Vercel và cấp mã tạm 6 giờ cho người chơi. Hàm này cần hai biến môi trường trong Vercel, lấy khi tạo TURN key ở [Cloudflare](https://dash.cloudflare.com/?to=/:account/realtime/turn): `TURN_KEY_ID` là mã khóa, `TURN_KEY_API_TOKEN` là phần bí mật. Thêm biến xong phải triển khai lại. Thiếu biến thì game vẫn chạy, nhưng chỉ nối thẳng. Không ghi hai giá trị này vào mã nguồn.
 
 ## Nộp Relay 07
 
@@ -39,6 +43,7 @@ node scripts/check-word-selection.cjs
 node scripts/check-ui.cjs
 node scripts/check-ui.cjs --en
 node scripts/check-room.cjs
+node scripts/check-turn.cjs
 node scripts/check-arcade.cjs
 node scripts/check-music.cjs
 node scripts/check-release.cjs

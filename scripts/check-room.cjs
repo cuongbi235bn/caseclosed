@@ -36,8 +36,12 @@ const path = require('node:path');
             } } });
             const RTC = window.RTCPeerConnection;
             window.RTCPeerConnection = class extends RTC {
-                constructor(options) { super({...options,iceServers:[]}); }
+                constructor(options) { super({...options,iceServers:[]}); window.askedServers = JSON.stringify(options); }
             };
+            // The last guest gets no relay and must still be able to join directly.
+            const load = window.fetch;
+            window.fetch = async (url, options) => url !== './api/turn' ? load(url, options) :
+                Response.json({ iceServers:[{ urls:'turn:relay.test', username:'u', credential:'c' }] }, { status: window.noRelay ? 503 : 200 });
         });
         const url = pathToFileURL(path.join(__dirname,'../index.html')).href;
         const tabs = [];
@@ -46,6 +50,7 @@ const path = require('node:path');
             const p = await context.newPage();
             p.on('pageerror', e=>{ errors.push(e.message); console.error(e.message); });
             p.setDefaultTimeout(25000); // hidden tabs skip animations and sit out the 6.5 s intro fallback
+            if (name === 'Duy') await p.addInitScript(() => { window.noRelay = true; });
             // One guest's clock runs 40 seconds fast.
             if (name === 'Bình') await p.addInitScript(() => { const now = Date.now.bind(Date); Date.now = () => now() + 40000; });
             await p.goto(code ? url + '?p=' + code : url);
@@ -59,6 +64,8 @@ const path = require('node:path');
         const [host, guest] = tabs;
         const waitForSeats = () => host.waitForFunction(() => ONLINE.players.length === 4 && !ONLINE.players.some(p=>p.gone));
         await waitForSeats();
+        assert.deepEqual(await Promise.all(tabs.map(tab => tab.evaluate(() => askedServers.includes('turn:relay.test')))), [true, true, true, false]);
+        console.log('PASS: relay used when available, direct connection without it');
         for (const tab of tabs) assert.deepEqual(await tab.evaluate(() => locks.map(l => l.released)), [false]);
         await guest.evaluate(() => { locks[0].released = true; document.dispatchEvent(new Event('visibilitychange')); });
         assert.equal(await guest.evaluate(() => locks.length), 2);
