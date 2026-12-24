@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090910">
-    <meta name="description" content="CASECLOSED · Ai là gián điệp? Suy luận cùng bạn bè ngay trên trình duyệt hoặc chơi Mật tuyến 07 một mình hay hai người.">
+    <meta name="description" content="CASECLOSED · Ai là gián điệp? Suy luận cùng bạn bè ngay trên trình duyệt.">
     <meta name="application-name" content="CASECLOSED">
     <meta property="og:type" content="website">
     <meta property="og:title" content="CASECLOSED">
@@ -27,7 +27,6 @@
     <link href="./vendor/nes.min.css?v=1" rel="stylesheet" />
     <link rel="stylesheet" href="./css/game.css">
     <link rel="stylesheet" href="./css/intro.css">
-    <link rel="stylesheet" href="./css/arcade.css">
     <link rel="stylesheet" href="./menu.css">
     <link rel="stylesheet" href="./css/play.css">
     <script defer src="./skyline.js"></script>
@@ -492,12 +491,6 @@
                 <span class="description">Tạo hoặc vào phòng riêng, mỗi người một máy.</span>
                 <span class="mode-info">4–12 người</span>
             </button>
-            <button type="button" class="mode-card arcade" onclick="enterContra()">
-                <span class="portrait"><canvas id="mode-contra" class="pixel-canvas" aria-hidden="true"></canvas></span>
-                <strong>Mật tuyến 07</strong>
-                <span class="description">Chọn nhân vật, vượt màn và đánh bại phe Áo Đen.</span>
-                <span class="mode-info">1–2 người</span>
-            </button>
         </div>
         <div class="start-links">
         <button id="home-resume" hidden onclick="resumeCase()">Tiếp tục ván dở</button>
@@ -506,128 +499,6 @@
         <button id="privacy" onclick="showPrivacy()">Quyền riêng tư</button>
         </div>
     </main>
-
-    <!-- RELAY 07: TUA DE ARCADE -->
-    <div id="contra-title-screen" class="screen">
-        <canvas id="arc-poster" width="480" height="270" aria-hidden="true"></canvas>
-        <div class="arc-title">
-            <p id="contra-hi"></p>
-            <h1>RELAY 07</h1>
-            <p class="arc-sub">MẬT TUYẾN 07</p>
-            <div class="arc-cast" aria-hidden="true">
-                <canvas id="ct-dan"></canvas><canvas id="ct-spy"></canvas><canvas id="ct-kid"></canvas>
-            </div>
-            <div class="arc-options">
-                <button id="arc-resume" hidden onclick="resumeArcade()"></button>
-                <button id="arc-start" onclick="contraGoSelect()">Chơi mới</button>
-                <button onclick="showArcadeHelp()">Cách chơi</button>
-                <button onclick="switchScreen('mode-screen')">Quay lại</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- RELAY 07: CHON NHAN VAT -->
-    <div id="contra-select-screen" class="screen">
-        <h2>CHỌN ĐẶC VỤ</h2>
-        <div class="arc-config">
-            <button type="button" id="contra-coop" onclick="contraToggleCoop()">1 NGƯỜI</button>
-            <select id="arc-level" aria-label="Độ khó">
-                <option value="classic">Thử thách</option>
-                <option value="story">Tân binh</option>
-                <option value="rush">Đấu trùm</option>
-            </select>
-        </div>
-        <p id="contra-pick-status" aria-live="polite"></p>
-        <div class="contra-chars">
-            <button type="button" class="contra-char" data-char="Dan" onclick="contraPick('Dan')">
-                <canvas class="pixel-canvas" id="cs-dan"></canvas>
-                <b style="color:var(--dan);">THÁM TỬ</b>
-                <div class="cc-stats"><span>MÁU</span><i class="cc-hp" data-hp="5"></i></div>
-                <div class="cc-stats"><span>TỐC ĐỘ</span><i class="cc-bar" data-lv="3"></i></div>
-                <div class="cc-stats"><span>HỎA LỰC</span><i class="cc-bar" data-lv="3"></i></div>
-                <span class="cc-desc">Bền bỉ, dễ làm quen và an toàn nhất</span>
-                <span class="cc-perk">Khiên • Chặn sát thương 2,5 giây</span>
-            </button>
-            <button type="button" class="contra-char" data-char="GianDiep" onclick="contraPick('GianDiep')">
-                <canvas class="pixel-canvas" id="cs-spy"></canvas>
-                <b style="color:var(--spy);">ÁO ĐEN PHẢN BỘI</b>
-                <div class="cc-stats"><span>MÁU</span><i class="cc-hp" data-hp="3"></i></div>
-                <div class="cc-stats"><span>TỐC ĐỘ</span><i class="cc-bar" data-lv="5"></i></div>
-                <div class="cc-stats"><span>HỎA LỰC</span><i class="cc-bar" data-lv="5"></i></div>
-                <span class="cc-desc">Tốc độ cao, hỏa lực mạnh nhưng ít máu</span>
-                <span class="cc-perk">Bùng nổ • Tăng gấp đôi nhịp bắn</span>
-            </button>
-            <button type="button" class="contra-char" data-char="SieuTrom" onclick="contraPick('SieuTrom')">
-                <canvas class="pixel-canvas" id="cs-kid"></canvas>
-                <b style="color:var(--kid);">SIÊU TRỘM</b>
-                <div class="cc-stats"><span>MÁU</span><i class="cc-hp" data-hp="4"></i></div>
-                <div class="cc-stats"><span>TỐC ĐỘ</span><i class="cc-bar" data-lv="4"></i></div>
-                <div class="cc-stats"><span>HỎA LỰC</span><i class="cc-bar" data-lv="4"></i></div>
-                <span class="cc-desc">Cơ động, vượt địa hình và giữ được vũ khí</span>
-                <span class="cc-perk">Biến ảnh • Lướt và xóa đạn địch</span>
-            </button>
-        </div>
-        <div class="arc-config">
-            <button type="button" onclick="enterContra()">← Quay lại</button>
-            <button type="button" onclick="showArcadeHelp()">Cách chơi</button>
-        </div>
-    </div>
-
-    <!-- RELAY 07: SAN DAU -->
-    <div id="contra-game-screen" class="screen">
-        <div class="cg-hud">
-            <div class="cg-p" id="cg-p1"></div>
-            <div class="cg-mid"><span id="cg-stage"></span><br>ĐIỂM <b id="cg-score">0</b></div>
-            <div class="cg-p" id="cg-p2" style="text-align:right;"></div>
-        </div>
-        <div class="cg-progress"><i id="cg-fill"></i></div>
-        <div id="cg-bosswrap" style="display:none;"><span class="cg-bosslabel">TRÙM</span><i id="cg-bossfill"></i></div>
-        <div id="cg-banner"></div>
-        <div id="cg-rotate">⟳ XOAY NGANG ĐỂ TRẢI NGHIỆM TỐT HƠN</div>
-        <div class="cg-stage">
-            <canvas id="contra-canvas" width="480" height="270"></canvas>
-            <button type="button" id="cg-pause" onclick="contraTogglePause()">⏸</button>
-            <div class="contra-touch">
-                <div class="ct-pad">
-                    <button type="button" class="ct-btn ct-up" data-k="up" aria-label="Ngắm lên">▲</button>
-                    <button type="button" class="ct-btn ct-down" data-k="down" aria-label="Nằm hoặc ngắm xuống">▼</button>
-                    <button type="button" class="ct-btn ct-left" data-k="left" aria-label="Đi sang trái">◀</button>
-                    <button type="button" class="ct-btn ct-right" data-k="right" aria-label="Đi sang phải">▶</button>
-                </div>
-                <div class="ct-actions">
-                    <button type="button" class="ct-btn ct-skill" data-k="skill" aria-label="Kỹ năng">★</button>
-                    <button type="button" class="ct-btn ct-jump" data-k="jump">NHẢY</button>
-                    <button type="button" class="ct-btn ct-fire" data-k="fire">BẮN</button>
-                </div>
-            </div>
-            <div id="cg-pause-menu" hidden>
-                <h3>TẠM DỪNG</h3>
-                <button onclick="contraTogglePause()">Tiếp tục</button>
-                <button onclick="toggleMusic(); syncArcadeMusic()" id="arc-music"></button>
-                <button onclick="showArcadeHelp()">Cách chơi</button>
-                <button onclick="exitContra()">Lưu và thoát</button>
-            </div>
-            <div id="cg-supply" hidden>
-                <h3>CHỌN TIẾP TẾ</h3>
-                <p id="cg-next-stage"></p>
-                <button onclick="takeSupply('heal')">1　Hồi 3 máu</button>
-                <button onclick="takeSupply('power')">2　Tăng tốc bắn</button>
-                <button onclick="takeSupply('energy')">3　Hồi kỹ năng nhanh</button>
-            </div>
-            <div id="cg-overlay" style="display:none;">
-                <h3 id="cg-over-title">GAME OVER</h3>
-                <p id="cg-over-score"></p>
-                <div id="cg-over-stats" class="cg-result-stats"></div>
-                <div class="arc-options">
-                    <button type="button" onclick="contraRetry()">CHƠI LẠI</button>
-                    <button type="button" onclick="contraGoSelect()">ĐỔI NHÂN VẬT</button>
-                    <button type="button" onclick="exitContra()">THOÁT</button>
-                </div>
-            </div>
-        </div>
-        <p id="cg-hint">P1 · WASD + SPACE + F + E　 P2 · ↑↓←→ + L + K + I　 Nhấn nhảy 2 lần để lộn　 P · Tạm dừng</p>
-        <button type="button" id="cg-exit" onclick="exitContra()">LƯU &amp; THOÁT</button>
-    </div>
 
         <!-- ONLINE: MENU -->
     <section id="online-menu-screen" class="screen menu-page" aria-labelledby="online-title">
@@ -840,8 +711,6 @@
     <script src="./js/words.js"></script>
     <script src="./js/offline.js"></script>
     <script src="./js/online.js"></script>
-    <script src="./js/arcade.js"></script>
-    <script src="./js/arcade-art.js"></script>
     <script src="./js/progress.js"></script>
     <script src="./js/reconnect.js"></script>
 </body>

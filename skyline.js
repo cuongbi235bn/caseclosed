@@ -89,7 +89,7 @@
         pen=ctx;
         pen.drawImage(sky,0,0);
         // Without wide margins the moon would sit behind the in-game text, so there only the menus show it.
-        if (innerWidth>1100 || innerWidth>=350 && document.querySelector('.menu-page.active,#contra-select-screen.active')) pen.drawImage(moon,0,0);
+        if (innerWidth>1100 || innerWidth>=350 && document.querySelector('.menu-page.active')) pen.drawImage(moon,0,0);
         for (const [x,y,p] of stars) if((tick+p)%58<6) {
             rect(x-1,y,3,1,'#a5d3c9');rect(x,y-1,1,3,'#fff5d6');
         }
@@ -112,11 +112,11 @@
     function refresh() {
         clearInterval(timer);
         frame();
-        if(!still.matches && !document.hidden && document.querySelector('.menu-page.active,#contra-select-screen.active') &&
+        if(!still.matches && !document.hidden && document.querySelector('.menu-page.active') &&
            !document.querySelector('#chase-screen.active')) timer=setInterval(()=>{tick++;frame();},100);
     }
     const observer = new MutationObserver(refresh);
-    document.querySelectorAll('.menu-page,#chase-screen,#contra-select-screen').forEach(el => observer.observe(el, {attributes:true,attributeFilter:['class']}));
+    document.querySelectorAll('.menu-page,#chase-screen').forEach(el => observer.observe(el, {attributes:true,attributeFilter:['class']}));
     still.addEventListener('change',refresh);
     document.addEventListener('visibilitychange',refresh);
     let resize;

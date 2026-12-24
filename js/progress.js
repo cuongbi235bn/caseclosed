@@ -17,7 +17,7 @@ function refreshResume() {
     document.getElementById('resume-case').hidden = !save;
     document.getElementById('home-resume').hidden = !save;
 }
-if (!relayOnly) document.addEventListener('DOMContentLoaded', refreshResume);
+document.addEventListener('DOMContentLoaded', refreshResume);
 
 function saveCase(phase) {
     const state = { phase, caseRunId, caseDeadline, currentSessionId, players, unassignedRoles,
@@ -83,35 +83,22 @@ const RECORD_SLOT = 'cc_records_v1';
 function getRecords() {
     const data = readProgress('localStorage', RECORD_SLOT);
     return Array.isArray(data?.recent) ? data :
-        { arcade: 0, offline: 0, online: 0, kills: 0, wins: 0, chain: 0, stage: 0, recent: [] };
+        { offline: 0, online: 0, recent: [] };
 }
-function recordRun(kind, key, info = {}) {
+function recordRun(kind, key) {
     const book = getRecords();
     if (!key || book.recent.includes(key)) return;
     book.recent = [key, ...book.recent.slice(0, 31)];
     book[kind]++;
-    if (kind === 'arcade') {
-        book.kills += info.kills;
-        book.wins += Number(info.won);
-        book.chain = Math.max(book.chain, info.chain);
-        book.stage = Math.max(book.stage, info.stage);
-    }
     saveProgress('localStorage', RECORD_SLOT, book);
 }
 
 function showRecords() {
     const book = getRecords();
-    const stats = [
-        [tx('Ván offline'), book.offline], ['Online', book.online], ['Arcade', book.arcade],
-        [tx('Phá đảo'), book.wins], [tx('Hạ gục'), book.kills],
-        [tx('Kỷ lục'), Number(readProgress('localStorage', 'cc_contra_hi')) || 0]
-    ];
+    const stats = [[tx('Ván offline'), book.offline], ['Online', book.online]];
     const awards = [
         [tx('Khép hồ sơ'), tx('Hoàn thành 1 ván offline'), book.offline > 0],
-        [tx('Đường dây nóng'), tx('Hoàn thành 1 ván online'), book.online > 0],
-        [tx('Liên hoàn'), tx('Đạt chuỗi ×5'), book.chain >= 5],
-        [tx('Vượt vòng vây'), tx('Hạ 50 mục tiêu'), book.kills >= 50],
-        [tx('Mật tuyến 07'), tx('Hoàn thành cả 4 màn'), book.wins > 0]
+        [tx('Đường dây nóng'), tx('Hoàn thành 1 ván online'), book.online > 0]
     ];
     showModal(`<section class="record-book"><h3>${tx("THÀNH TÍCH")}</h3>
         <dl>${stats.map(([name, value]) => '<div><dt>' + name + '</dt><dd>' + value + '</dd></div>').join('')}</dl>

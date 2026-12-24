@@ -1,4 +1,4 @@
-CASECLOSED and Relay 07 | BeeStudio
+CASECLOSED | BeeStudio
 
 The following components retain their own licenses. The complete texts accompany this build.
 

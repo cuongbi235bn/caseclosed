@@ -5,5 +5,5 @@ output/
 icons/
 .playwright-cli/
 .understand-anything/
-js/relay-platform.js
+relay07/js/relay-platform.js
 *.md

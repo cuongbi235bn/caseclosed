@@ -34,7 +34,7 @@ function stopGameMusic() {
 }
 
 // Schedule short phrases against the audio clock. A dropped video frame never doubles a beat.
-function scoreLevel(scene) { return scene === 'case' ? .18 : scene === 'theme' ? .37 : .42; }
+function scoreLevel(scene) { return scene === 'case' ? .18 : .37; }
 
 // Night Shift, an original 16-bar loop. MIDI note numbers, 0 is a rest.
 const nightShift = [
@@ -85,22 +85,13 @@ function playScore(scene) {
                 next += beat;
                 continue;
             }
-            const arcade = scene === 'arcade';
-            const boss = arcade && (CONTRA.gate?.entered || CONTRA.base?.core.open);
             const step = tick % 16, bar = Math.floor(tick / 16) % 8;
-            const tonic = arcade ? [110,123.47,98,130.81][CONTRA.stageIdx] : 110;
-            const chord = (boss ? [0,-1,0,-5] : [0,-4,-2,-5])[bar % 4];
-            const pitch = key => tonic * 2 ** ((chord + key) / 12);
-            const beat = scene === 'case' ? .215 : boss ? .107 : arcade ? .128 : .164;
+            const chord = [0,-4,-2,-5][bar % 4];
+            const pitch = key => 110 * 2 ** ((chord + key) / 12);
+            const beat = .215;
             if (step % 2 === 0) note(pitch(bassNotes[step / 2]), 'triangle', beat * 2.2, .43);
-            const key = motifs[(bar + (arcade ? CONTRA.stageIdx : 0)) % 4][step];
-            if (key && (scene !== 'case' || step % 4 === 0))
-                note(pitch(key + 12), scene === 'case' ? 'triangle' : 'square', beat * 1.7, .105);
-            if (arcade) {
-                if (step % 4 === 0) note(155, 'sine', .12, .44, .26);
-                if (step % 4 === 2) note(690, 'triangle', .067, .21, .22);
-                if (boss && step % 2) note(pitch(19), 'square', .06, .048);
-            }
+            const key = motifs[bar % 4][step];
+            if (key && step % 4 === 0) note(pitch(key + 12), 'triangle', beat * 1.7, .105);
             tick++;
             next += beat;
         }
@@ -119,18 +110,15 @@ function playBackgroundMusic() {
 function updateGameMusic() {
     const id = document.querySelector('.screen.active')?.id;
     const inCase = caseScenes.has(id);
-    const showMusicButton = inCase || ['contra-title-screen','contra-select-screen','intro-screen'].includes(id);
+    const showMusicButton = inCase || id === 'intro-screen';
     document.getElementById('case-music').hidden = !showMusicButton;
     if (!musicEnabled || document.hidden) return stopGameMusic();
-    const arcade = id === 'contra-game-screen';
-    if (arcade && (!CONTRA.running || CONTRA.paused || CONTRA.state !== 'play')) return stopGameMusic();
     if (id === 'intro-screen' && chaseDone && !navigator.userActivation?.hasBeenActive) return stopGameMusic();
-    if (!arcade && !inCase) return playBackgroundMusic();
-    const scene = arcade ? 'arcade' : 'case';
-    if (musicScene === scene && scoreTimer) return;
+    if (!inCase) return playBackgroundMusic();
+    if (musicScene === 'case' && scoreTimer) return;
     stopGameMusic();
-    musicScene = scene;
-    playScore(scene);
+    musicScene = 'case';
+    playScore('case');
 }
 function unlockMusic() {
     if (!musicEnabled) return;

@@ -90,8 +90,7 @@ async function checkRoom(page, url) {
     assert(await page.isVisible('#online-menu-screen'));
     assert.equal(await page.inputValue('#online-code'), 'ABC23');
     await page.click('#online-menu-screen .back-link');
-    await page.click('.arcade');
-    await page.waitForSelector('#contra-title-screen.active');
+    assert.equal(await page.locator('.mode-card').count(), 2);
 
     // Local host with simulated participants. No external signaling server required.
     await page.evaluate(() => {

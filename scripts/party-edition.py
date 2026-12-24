@@ -1,4 +1,4 @@
-"""Standalone pitch build for local pass-and-play. No chat, networking, ads or arcade."""
+"""Standalone pitch build for local pass-and-play. No chat, networking or ads."""
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -8,8 +8,7 @@ OUT = ROOT / 'output/release'
 OUT.mkdir(parents=True,exist_ok=True)
 shell = (ROOT/'sw.js').read_text(encoding='utf8')
 files = re.findall(r"'\./([a-zA-Z0-9./_-]+)'", shell.split('];')[0])
-excluded = {'js/arcade.js','js/arcade-art.js','js/reconnect.js','js/online.js',
-            'css/arcade.css','vendor/peerjs.min.js','site.webmanifest'}
+excluded = {'js/reconnect.js','js/online.js','vendor/peerjs.min.js','site.webmanifest'}
 files = [path for path in files if path not in excluded]
 files += ['THIRD_PARTY_NOTICES.txt','licenses/NES.txt','licenses/Bootstrap.txt','licenses/VT323.txt']
 assert not any('peerjs' in f or f.endswith(('.mp3','.env')) or '..' in f for f in files)
@@ -25,11 +24,11 @@ html = read('index.html').replace('<html lang="vi">','<html lang="en">')
 html = html.replace('CASECLOSED - Điệp Vụ Tối Mật','CASECLOSED | Who Is the Spy?')
 html = re.sub(r'<meta name="description".*?>','<meta name="description" content="Find the spy. A pass-and-play word game for four or more friends.">',html)
 html = '\n'.join(line for line in html.splitlines() if 'property="og:' not in line and 'name="twitter:' not in line and not any('./'+f in line for f in excluded))
-html = splice(html, '<!-- RELAY 07: TUA DE ARCADE', '<dialog id="score-editor-overlay"')
+html = splice(html, '<!-- ONLINE: MENU', '<dialog id="score-editor-overlay"')
 html = splice(html, '<aside id="reconnect-notice"', '<dialog id="custom-modal-overlay"')
 html = splice(html,'<div class="mode-cards"','<div class="start-links">','''<div class="party-start">
             <div class="lineup" aria-hidden="true">
-                <canvas id="mode-dan"></canvas><canvas id="mode-spy"></canvas><canvas id="mode-contra"></canvas>
+                <canvas id="mode-dan"></canvas><canvas id="mode-spy"></canvas><canvas id="mode-kid"></canvas>
             </div>
             <button type="button" class="action offline" onclick="startNewSession()">Tạo chuyên án mới</button>
             <p>4+ người</p>
@@ -58,7 +57,8 @@ document.addEventListener('keydown', e => {
 });
 """)
 core = splice(core, 'function enterOnline()', 'let modalConfirmCallback')
-core = splice(core, "    drawPixelArt('om-dan'", "document.addEventListener('visibilitychange'", """    if (location.hash === '#menu' || readProgress('sessionStorage', CASE_SLOT)) switchScreen('mode-screen');
+core = splice(core, "    drawPixelArt('om-dan'", "document.addEventListener('visibilitychange'", """    drawPixelArt('mode-kid', spriteKid, 8);
+    if (location.hash === '#menu' || readProgress('sessionStorage', CASE_SLOT)) switchScreen('mode-screen');
 });
 
 """)

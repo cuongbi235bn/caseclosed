@@ -38,15 +38,8 @@ const assert=require('node:assert/strict');
         await p.click('#case-music');
         await checkScore('case');
         await p.evaluate(()=>switchScreen('mode-screen'));
-        await p.click('.arcade');
-        await p.click('#arc-start');
-        await p.click('[data-char=Dan]');
-        await checkScore('arcade');
-        await p.keyboard.press('p');
-        assert(await p.evaluate(()=>!scoreBus && !scoreTimer));
-        await p.keyboard.press('p');
-        await checkScore('arcade');
-        console.log('PASS theme playback, case & arcade audio signals, mute, pause, resume');
+        await checkScore('theme');
+        console.log('PASS theme playback, case audio signal, mute, return to theme');
         // Opening audio can block for seconds, so a reloaded page must wait for the first tap.
         await open();
         await p.click('#intro-skip');

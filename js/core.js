@@ -25,9 +25,6 @@ function buzz(pattern) {
 
 const AudioContext = window.AudioContext || window.webkitAudioContext;
 let audioCtx, gameOutput;
-function syncGameOutput() {
-    if (gameOutput) gameOutput.gain.value = window.relayPlatform?.muted ? 0 : 1;
-}
 const SFX_VOLUME_MULTIPLIER = 1.2;
 
 // Mở thiết bị âm thanh có lúc chặn trang vài giây, nên chờ lần chạm đầu tiên thay vì mở lúc đang tải.
@@ -42,7 +39,6 @@ function initAudio() {
             audioCtx = new AudioContext();
             gameOutput = audioCtx.createGain();
             gameOutput.connect(audioCtx.destination);
-            syncGameOutput();
             audioCtx.addEventListener('statechange', syncPlaybackIndicator);
         }
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -362,7 +358,7 @@ modeChoices.forEach(button => {
     button.addEventListener('pointerenter', () => highlightMode(button));
 });
 document.addEventListener('keydown', event => {
-    if (relayOnly || !chaseDone || !document.getElementById('mode-screen').classList.contains('active') ||
+    if (!chaseDone || !document.getElementById('mode-screen').classList.contains('active') ||
         document.querySelector('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey) return;
     const delta = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[event.key];
     const selected = modeChoices.findIndex(item => item.classList.contains('chosen'));
@@ -729,11 +725,6 @@ const DEFAULT_SCORE_SETTINGS = Object.freeze({ danAlive: 3, danDead: 2, spyWin: 
 let currentScoreSettings = { ...DEFAULT_SCORE_SETTINGS };
 
 document.addEventListener("DOMContentLoaded", () => {
-    if (relayOnly) {
-        syncMusicButton();
-        enterContra();
-        return;
-    }
     drawPixelArt('intro-bee', spriteBee, 10);
     updateGameMusic();
     drawPixelArt('bee-logo', spriteBee, 3);
@@ -761,7 +752,6 @@ document.addEventListener("DOMContentLoaded", () => {
     syncMusicButton();
     drawPixelArt('mode-dan', spriteDetective, 8);
     drawPixelArt('mode-spy', spriteSpy, 8);
-    drawPixelArt('mode-contra', spriteKid, 8);
     drawPixelArt('om-dan', spriteDetective, 5);
     drawPixelArt('om-spy', spriteSpy, 5);
     drawPixelArt('om-kid', spriteKid, 5);
@@ -769,8 +759,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (inviteCode && /^[A-Z0-9]{5}$/i.test(inviteCode) && typeof Peer !== 'undefined') {
         document.getElementById('online-code').value = inviteCode.toUpperCase();
         switchScreen('online-menu-screen');
-    } else if (location.hash === '#menu' || readProgress('sessionStorage', CASE_SLOT) ||
-        (performance.getEntriesByType('navigation')[0]?.type === 'reload' && readArcadeSave())) {
+    } else if (location.hash === '#menu' || readProgress('sessionStorage', CASE_SLOT)) {
         switchScreen('mode-screen');
     }
     try {
@@ -782,7 +771,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {}
 });
 
-if (!relayOnly && !document.body.dataset.invitePage && location.protocol !== 'file:' && 'serviceWorker' in navigator && window.isSecureContext) {
+if (!document.body.dataset.invitePage && location.protocol !== 'file:' && 'serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
@@ -793,7 +782,6 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.addEventListener('keydown', (e) => {
-    if (relayOnly) return;
     if (chaseDone && document.getElementById('intro-screen').classList.contains('active') &&
         ['Escape','Enter',' '].includes(e.key) && !['intro-skip','case-music','lang-switch'].includes(e.target.id)) {
         e.preventDefault();

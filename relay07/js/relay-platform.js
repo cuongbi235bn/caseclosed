@@ -22,7 +22,7 @@
         },
         midgame() {
             if (!sdk || pending || document.hidden) return;
-            const screen = document.getElementById('contra-game-screen');
+            const screen = document.getElementById('game-screen');
             pending = true;
             screen.inert = true;
             syncGameOutput();

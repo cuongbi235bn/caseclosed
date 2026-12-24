@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Relay 07">
+    <meta name="application-name" content="Relay 07">
+    <meta name="theme-color" content="#030c12">
+    <meta name="description" content="Game chạy và bắn pixel cho 1 đến 2 người: 10 màn, 10 trùm, 3 đặc vụ.">
+    <title>Relay 07: Mật Tuyến</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./site.webmanifest">
+    <link rel="stylesheet" href="./fonts/vt323.css">
+    <link rel="stylesheet" href="./css/relay.css">
+</head>
+<body>
+    <main id="title-screen" class="screen">
+        <canvas id="poster" width="480" height="270" aria-hidden="true"></canvas>
+        <button type="button" id="lang-switch" onclick="switchLanguage()" aria-label="Switch to English">EN</button>
+        <div class="title-box">
+            <p id="hi-score"></p>
+            <h1>RELAY 07</h1>
+            <p class="sub">MẬT TUYẾN 07</p>
+            <div class="cast" aria-hidden="true"><canvas id="cast-Dan"></canvas><canvas id="cast-GianDiep"></canvas><canvas id="cast-SieuTrom"></canvas></div>
+            <div class="menu">
+                <button type="button" id="resume" hidden onclick="resumeRun()"></button>
+                <button type="button" id="start" onclick="showSelect()">Chơi mới</button>
+                <button type="button" onclick="showHelp()">Cách chơi</button>
+                <button type="button" class="music-switch" onclick="toggleMusic()"></button>
+            </div>
+        </div>
+    </main>
+
+    <main id="select-screen" class="screen">
+        <h2 id="pick-status" aria-live="polite"></h2>
+        <div class="options">
+            <button type="button" id="coop" onclick="toggleCoop()"></button>
+            <select id="level" aria-label="Độ khó" onchange="syncSelect()">
+                <option value="classic">Thử thách</option>
+                <option value="story">Tân binh</option>
+                <option value="rush">Đấu trùm</option>
+            </select>
+            <select id="stage-pick" aria-label="Màn bắt đầu"></select>
+        </div>
+        <div class="heroes">
+            <button type="button" class="hero" data-hero="Dan" onclick="pickHero('Dan')">
+                <canvas id="hero-Dan"></canvas><strong style="color:#6cbcf5">THÁM TỬ</strong><div class="stats"></div>
+                <em>Khiên bật ngược đạn trong 2,5 giây. Hồi sinh được bảo vệ lâu hơn.</em>
+            </button>
+            <button type="button" class="hero" data-hero="GianDiep" onclick="pickHero('GianDiep')">
+                <canvas id="hero-GianDiep"></canvas><strong style="color:#ff9478">ÁO ĐEN PHẢN BỘI</strong><div class="stats"></div>
+                <em>Luôn bắn nhanh hơn. Bùng Nổ gấp đôi nhịp bắn trong 3 giây.</em>
+            </button>
+            <button type="button" class="hero" data-hero="SieuTrom" onclick="pickHero('SieuTrom')">
+                <canvas id="hero-SieuTrom"></canvas><strong style="color:#7be8d4">SIÊU TRỘM</strong><div class="stats"></div>
+                <em>Biến Ảnh lướt qua đạn và để lại bóng giả. Mất mạng vẫn giữ súng.</em>
+            </button>
+        </div>
+        <div class="options"><button type="button" onclick="showTitle()">← Quay lại</button><button type="button" onclick="showHelp()">Cách chơi</button></div>
+    </main>
+
+    <main id="game-screen" class="screen">
+        <header class="hud">
+            <div id="hud-p1"></div>
+            <div class="hud-mid"><span id="hud-stage"></span><b id="hud-score">0</b></div>
+            <div id="hud-p2"></div>
+            <button type="button" id="pause" onclick="togglePause()" aria-label="Tạm dừng">Ⅱ</button>
+        </header>
+        <div class="field">
+            <canvas id="view" width="480" height="270"></canvas>
+            <div class="track"><i id="progress"></i></div>
+            <div id="boss-bar" hidden><span id="boss-name"></span><div><i id="boss-fill"></i></div></div>
+            <div id="banner" aria-live="polite"></div>
+        </div>
+        <div id="touch">
+            <div id="stick" role="group" aria-label="Cần điều khiển 8 hướng"><i></i></div>
+            <div class="pads">
+                <button type="button" class="pad" data-act="lock">ĐỨNG</button>
+                <button type="button" class="pad" data-act="skill">★</button>
+                <button type="button" class="pad" data-act="jump">NHẢY</button>
+                <button type="button" class="pad" data-act="fire">BẮN</button>
+            </div>
+        </div>
+        <p id="keys-hint">P1 WASD · SPACE · F · E · Q　 P2 ↑↓←→ · L · K · I · O</p>
+        <div id="pause-menu" class="panel menu" hidden>
+            <h3>TẠM DỪNG</h3>
+            <button type="button" onclick="togglePause()">Tiếp tục</button>
+            <button type="button" class="music-switch" onclick="toggleMusic()"></button>
+            <button type="button" onclick="showHelp()">Cách chơi</button>
+            <button type="button" onclick="leaveRun()">Lưu và thoát</button>
+        </div>
+        <div id="supply" class="panel menu" hidden>
+            <h3>CHỌN TIẾP TẾ</h3>
+            <p id="next-stage"></p>
+            <button type="button" onclick="takeSupply('heal')">1　Hồi 3 máu</button>
+            <button type="button" data-supply="power" onclick="takeSupply('power')">2　Tăng tốc bắn</button>
+            <button type="button" data-supply="energy" onclick="takeSupply('energy')">3　Hồi kỹ năng nhanh</button>
+        </div>
+        <div id="result" class="panel menu" hidden>
+            <h3 id="result-title"></h3>
+            <p id="result-score"></p>
+            <div id="result-stats"></div>
+            <button type="button" id="retry" onclick="retryRun()"></button>
+            <button type="button" onclick="showSelect()">ĐỔI NHÂN VẬT</button>
+            <button type="button" onclick="leaveRun()">THOÁT</button>
+        </div>
+    </main>
+
+    <dialog id="modal"><div></div><form method="dialog"><button>Đóng</button></form></dialog>
+
+    <script src="./js/locale.js"></script>
+    <script src="./js/core.js"></script>
+    <script src="./js/music.js"></script>
+    <script src="./js/stages.js"></script>
+    <script src="./js/engine.js"></script>
+    <script src="./js/enemies.js"></script>
+    <script src="./js/bosses.js"></script>
+    <script src="./js/corridor.js"></script>
+    <script src="./js/art.js"></script>
+    <script src="./js/render.js"></script>
+    <script src="./js/main.js"></script>
+</body>
+</html>

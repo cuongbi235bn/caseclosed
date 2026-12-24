@@ -24,20 +24,20 @@
     color:var(--gold); display:flex; flex-wrap:wrap; gap:10px; align-items:center;
     justify-content:center; padding:10px; box-shadow: 0 4px var(--ink); border-bottom: 2px solid var(--gold);
 }
-body:has(.screen.active:not(.menu-page,[id^="contra-"])) {
+body:has(.screen.active:not(.menu-page)) {
     background: #040e15; min-height: 100svh; padding: clamp(14px,3vw,32px) clamp(12px,4vw,50px) 50px;
 }
 body:has(#bomb-container[style*="flex"]) { padding-bottom: 100px; }
-body:has(.screen.active:not(.menu-page,[id^="contra-"])) #night-city {
+body:has(.screen.active:not(.menu-page)) #night-city {
     display:block; position:fixed; inset:0; width:100%; height:100%; image-rendering:pixelated;
     opacity:.67; pointer-events:none;
 }
 body:has(.screen.active) :is(.retro-bg,.pixel-moon,.city-skyline,[class^="cyber-dust"],.scanlines) { display:none; }
-.screen:not(.menu-page,[id^="contra-"]) {
+.screen:not(.menu-page) {
     max-width: 680px; margin: auto; text-align:center; overflow-wrap:anywhere;
 }
 :is(#online-game-screen,#vote-screen).screen { max-width: 920px; }
-.screen:not(.menu-page,[id^="contra-"]) > h2 {
+.screen:not(.menu-page) > h2 {
     margin: 0 0 16px; color: var(--gold); font-size: clamp(30px, 5vw, 44px); font-weight: 400; line-height: 1.15;
     letter-spacing: .04em; text-transform: uppercase; text-wrap: balance; text-shadow: 3px 3px #853c47;
 }
@@ -46,7 +46,7 @@ body:has(.screen.active) :is(.retro-bg,.pixel-moon,.city-skyline,[class^="cyber-
 }
 .screen .case-file-bar__state, .screen .case-classified-stamp { color:var(--bad); }
 .screen .case-file-bar__number { color:var(--gold); }
-.screen:not([id^="contra-"]) .nes-container.is-dark,
+.screen .nes-container.is-dark,
 .screen .pill-wrapper, .room-code-box {
     border:3px solid var(--edge); background:var(--panel);
     box-shadow:0 6px var(--ink),inset 0 0 0 4px #123440;
@@ -192,16 +192,12 @@ body:has(.screen.active) :is(.retro-bg,.pixel-moon,.city-skyline,[class^="cyber-
 }
 #case-music[aria-pressed=false] { color:var(--soft); }
 
-body:has(:is(#intro-screen,#contra-title-screen,#contra-select-screen).active) #case-music:not([hidden]) {
+body:has(#intro-screen.active) #case-music:not([hidden]) {
     position:absolute; right:max(12px,3vw); top:max(12px,env(safe-area-inset-top)); margin:0;
     color:var(--cream); padding:5px 12px; z-index:18;
 }
-@media (max-width:540px) {
-    #contra-select-screen.active { padding-top:60px; }
-    #contra-title-screen.active { padding-top:55px; }
-}
 @media (max-height:460px) {
-    body:has(:is(#intro-screen,#contra-title-screen,#contra-select-screen).active) #case-music:not([hidden]) {
+    body:has(#intro-screen.active) #case-music:not([hidden]) {
         top:6px; right:6px; font-size:17px; padding:3px 7px;
     }
 }

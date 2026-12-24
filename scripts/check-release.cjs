@@ -52,16 +52,20 @@ async function check(browser, edition) {
         await p.keyboard.press('Escape');
         await p.click('#lang-switch');
         await p.waitForSelector('html[lang='+(lang==='en'?'vi':'en')+'] #mode-screen.active');
-        await p.click('.arcade');
+        assert.equal(await p.locator('.mode-card').count(),2);
+        assert.deepEqual(errors,[]);
+        console.log('PASS',edition,'offline, audio, privacy, switch');
+        await p.close();
+        return;
     } else {
         assert.equal(await p.evaluate(()=>typeof Peer), 'undefined');
         assert.equal(await p.locator('#mode-screen').count(),0);
-        await p.click('#contra-title-screen [onclick="showArcadeHelp()"]');
+        await p.click('#title-screen [onclick="showHelp()"]');
         await p.keyboard.press('Escape');
     }
-    await p.click('#arc-start');
-    await p.click('[data-char=Dan]');
-    await p.waitForFunction(()=>CONTRA.running && CONTRA.frame>3);
+    await p.click('#start');
+    await p.click('[data-hero=Dan]');
+    await p.waitForFunction(()=>G.running && G.tick>3);
     if (sdk) {
         assert.equal(await p.evaluate(()=>gameOutput.gain.value),0);
         await p.evaluate(()=>setMute({muteAudio:false}));
@@ -69,27 +73,25 @@ async function check(browser, edition) {
         await p.keyboard.press('p');
         await p.keyboard.press('p');
         for (const result of ['adError','adFinished']) {
-            await p.evaluate(()=>{CONTRA.stageIdx=1;contraStageClear()});
-            await p.click('#cg-supply button:first-of-type');
-            assert.deepEqual(await p.evaluate(()=>[relayPlatform.pending,gameOutput.gain.value,CONTRA.state]),[true,0,'supply']);
+            await p.evaluate(()=>{G.stageIdx=1;finishStage()});
+            await p.click('#supply button:first-of-type');
+            assert.deepEqual(await p.evaluate(()=>[relayPlatform.pending,gameOutput.gain.value,G.stageIdx]),[true,0,2]);
             await p.keyboard.press('2');
             await p.evaluate(key=>{callback[key]();callback.adFinished()},result);
-            await p.waitForFunction(()=>CONTRA.stageIdx===2 && CONTRA.state==='play');
+            await p.waitForFunction(()=>G.stageIdx===2 && G.state==='play');
             assert.deepEqual(await p.evaluate(()=>[relayPlatform.pending,gameOutput.gain.value]),[false,1]);
         }
         assert.deepEqual(await p.evaluate(()=>events),['start','stop','start','stop','midgame','start','stop','midgame','start']);
     }
-    await p.click('#cg-pause');
-    await p.click('#cg-pause-menu button:last-child');
-    if (!web) {
-        await p.click('#arc-resume');
-        await p.waitForSelector('#cg-pause-menu:not([hidden])');
-        await p.click('#cg-pause-menu button:last-child');
-        await p.click('#lang-switch');
-        await p.waitForSelector('html[lang=vi] #contra-title-screen.active');
-    }
+    await p.click('#pause');
+    await p.click('#pause-menu button:last-child');
+    await p.click('#resume');
+    await p.waitForSelector('#pause-menu:not([hidden])');
+    await p.click('#pause-menu button:last-child');
+    await p.click('#lang-switch');
+    await p.waitForSelector('html[lang=vi] #title-screen.active');
     assert.deepEqual(errors,[]);
-    console.log('PASS',edition,sdk ? 'mock SDK, host mute, ad success & failure' : web ? 'offline, audio, privacy, switch, arcade' : 'help, arcade, resume, language');
+    console.log('PASS',edition,sdk ? 'mock SDK, host mute, ad success & failure' : 'help, play, resume, language');
     await p.close();
 }
 (async()=>{

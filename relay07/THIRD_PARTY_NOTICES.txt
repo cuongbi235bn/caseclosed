@@ -1,0 +1,5 @@
+Relay 07 | BeeStudio
+
+The following component retains its own license. The complete text accompanies this build.
+
+VT323 font | https://github.com/google/fonts/tree/main/ofl/vt323 | licenses/VT323.txt

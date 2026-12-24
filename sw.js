@@ -1,9 +1,8 @@
-const CACHE_NAME = 'caseclosed-shell-v22';
+const CACHE_NAME = 'caseclosed-shell-v23';
 const APP_SHELL = [
   './index.html',
   './css/game.css',
   './css/intro.css',
-  './css/arcade.css',
   './menu.css',
   './css/play.css',
   './js/locale.js',
@@ -12,8 +11,6 @@ const APP_SHELL = [
   './js/words.js',
   './js/offline.js',
   './js/online.js',
-  './js/arcade.js',
-  './js/arcade-art.js',
   './js/progress.js',
   './js/reconnect.js',
   './skyline.js',

@@ -1,5 +1,12 @@
 # Bộ phát hành BeeStudio
 
+Kho mã này có hai game riêng, không dùng chung tệp nào:
+
+- **CASECLOSED: Ai là gián điệp** nằm ở thư mục gốc. Chơi chuyền tay hoặc online.
+- **Relay 07: Mật Tuyến** nằm trọn trong `relay07/`. Game chạy và bắn, 10 màn, 1 đến 2 người trên một máy.
+
+Khi đưa cả kho lên một địa chỉ, Relay 07 nằm ở `/relay07/`. Muốn tách tên miền, tạo dự án Vercel thứ hai từ cùng kho và đặt Root Directory là `relay07`.
+
 ## Chọn đúng tệp
 
 Các tệp nằm trong `output/release`. Dùng gói ZIP mới nhất. Tránh tải cả thư mục dự án lên máy chủ vì có cấu hình riêng, bản lưu thử nghiệm và hai tệp âm thanh cũ.
@@ -8,7 +15,7 @@ Các tệp nằm trong `output/release`. Dùng gói ZIP mới nhất. Tránh t�
 | --- | --- |
 | CASECLOSED-VI.zip | Trang web, mở bằng tiếng Việt ở lần chơi đầu |
 | CASECLOSED-EN.zip | Cùng tính năng, mặc định tiếng Anh |
-| Relay-07-Basic.zip | Arcade độc lập, vào trò chơi ngay, không có quảng cáo và phòng chat |
+| Relay-07-Basic.zip | Relay 07 cho cổng game, mặc định tiếng Anh, không có quảng cáo |
 | Relay-07-SDK-test.zip | Kiểm thử tích hợp CrazyGames riêng trong môi trường của nhà phát hành. Có tải SDK bên ngoài và có lệnh yêu cầu quảng cáo. Không dùng làm bản web hoặc bản Basic |
 | BeeStudio-Media.zip | Ảnh bìa, ảnh chụp trò chơi, hai video giới thiệu và nội dung mô tả |
 
@@ -28,7 +35,7 @@ Các tệp nằm trong `output/release`. Dùng gói ZIP mới nhất. Tránh t�
 
 - Tạo hồ sơ trong [CrazyGames Developer Portal](https://developer.crazygames.com/). Dùng tên Relay 07 và gói Basic kèm bộ ảnh, video. Kiểm tra bản nhúng trên máy tính và thiết bị cảm ứng trong công cụ xem trước.
 - [Quy trình ra mắt](https://docs.crazygames.com/requirements/intro/) tắt kiếm tiền trong Basic Launch. Nếu được chọn cho Full Launch, hãy đối chiếu toàn bộ yêu cầu tích hợp hiện hành với hồ sơ của game và thử gói SDK trong môi trường kiểm thử của cổng.
-- Bản SDK báo thời điểm bắt đầu, tạm dừng và kết thúc. Sau màn 2, khi chọn tiếp tế, game yêu cầu một quảng cáo giữa các màn. Game giữ nguyên trạng thái và tắt âm thanh trong lúc chờ. Khi hoàn thành hoặc gặp lỗi, game tiếp tục và giữ chế độ tắt tiếng của nền tảng. Thiếu SDK thì bỏ qua quảng cáo. Kiểm tra lại trên SDK thật trước khi duyệt phát hành.
+- Bản SDK báo thời điểm bắt đầu, tạm dừng và kết thúc. Sau mỗi 2 màn, khi chọn tiếp tế, game yêu cầu một quảng cáo giữa các màn. Game giữ nguyên trạng thái và tắt âm thanh trong lúc chờ. Khi hoàn thành hoặc gặp lỗi, game tiếp tục và giữ chế độ tắt tiếng của nền tảng. Thiếu SDK thì bỏ qua quảng cáo. Kiểm tra lại trên SDK thật trước khi duyệt phát hành.
 - [Quy định quảng cáo](https://docs.crazygames.com/requirements/ads/) và [API video](https://docs.crazygames.com/sdk/video-ads/) áp dụng cho bản này. Chỉ dùng quảng cáo do cổng cấp. Phần kiểm thử tự động dùng SDK mô phỏng.
 - [Quy cách hình ảnh và video](https://docs.crazygames.com/requirements/game-covers/) gồm ảnh ngang 1920×1080, vuông 800×800, dọc 800×1200. Hai video dài 18,4 giây, không âm thanh, 30 khung hình mỗi giây, ngang 1920×1080 và dọc 1080×1620.
 - Tài khoản nhà phát hành, chấp nhận thỏa thuận, thông tin nhận tiền, thủ tục thuế nếu áp dụng và quyết định công bố do chủ tài khoản thực hiện. Các tệp ZIP không tự kích hoạt doanh thu.
@@ -44,9 +51,12 @@ node scripts/check-ui.cjs
 node scripts/check-ui.cjs --en
 node scripts/check-room.cjs
 node scripts/check-turn.cjs
-node scripts/check-arcade.cjs
+node scripts/check-relay.cjs
+node scripts/play-relay.cjs
 node scripts/check-music.cjs
 node scripts/check-release.cjs
 ```
+
+`play-relay.cjs` cho máy tự chơi cả 10 màn với 3 nhân vật, mất khoảng một phút. Mỗi dòng ghi số lần trúng đòn và thời gian, dùng để cân bằng lại khi sửa màn, địch hoặc vũ khí.
 
 Nếu chỉ cài Playwright qua CLI, đặt NODE_PATH trỏ tới thư mục chứa playwright-core trước khi chạy các bài kiểm tra trình duyệt. Ảnh và video là bộ tư liệu riêng, cần chụp lại khi thay đổi giao diện.

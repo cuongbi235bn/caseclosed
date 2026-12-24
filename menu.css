@@ -1,4 +1,4 @@
-/* Shared arcade menus */
+/* Shared menus */
 :root {
     --gold: #ffda63; --gold-deep: #d58d3a;
     --ink: #030c12; --panel: #0a2029; --raised: #1f424a; --raised-deep: #102830;
@@ -71,7 +71,7 @@ button:focus:not(:focus-visible) { outline: none; } /* nes.css để lại viề
 }
 .game-title p::before,.game-title p::after { content:''; width:42px; height:4px; background:#ff543c; }
 .mode-cards {
-    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width:min(100%,900px);
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width:min(100%,640px);
     position:relative; --stage:clamp(116px,17vh,164px); isolation:isolate;
 }
 .mode-cards::before {
@@ -117,7 +117,6 @@ button:focus:not(:focus-visible) { outline: none; } /* nes.css để lại viề
 @media (prefers-reduced-motion:no-preference) {
     .mode-card .portrait canvas { animation: idle-agent 2s steps(1) infinite; }
     .mode-card.online .portrait canvas { animation-delay:-.6s; }
-    .mode-card.arcade .portrait canvas { animation-delay:-1.25s; }
     .mode-card.chosen .portrait canvas { animation: selected-agent 1.4s steps(5) infinite; }
     .mode-card.chosen strong::before { animation: cursor-hop .7s steps(2) infinite alternate; }
 }
@@ -416,7 +415,6 @@ body:has(#chase-screen.active) { overflow: hidden; }
     display:none; color:var(--cream); background:var(--ink); border:2px solid var(--edge);
     font:22px VT323,monospace; cursor:pointer; min-height:44px; min-width:46px;
 }
-body[data-relay]:has(#contra-title-screen.active) #lang-switch,
 body:has(#intro-screen.active) #lang-switch {
     display:block; position:absolute; top:max(12px,env(safe-area-inset-top)); left:3vw; z-index:18;
 }
@@ -427,7 +425,6 @@ body:has(#mode-screen.active) #game-header #lang-switch { display:inline-flex; }
 #lang-switch:hover { color:var(--gold); border-color:currentColor; }
 #lang-switch[hidden] { display:none !important; }
 html[lang=en] .suspect-card.is-eliminated::after { content:'ARRESTED'; }
-html[lang=en] .arc-title h1 { font-size:clamp(60px,min(21vw,20vh),156px); }
 @media (max-width:760px) {
     #lang-switch { font-size:18px; min-width:38px; }
     #game-header nav { gap:5px; }
@@ -445,4 +442,3 @@ html[lang=en] .arc-title h1 { font-size:clamp(60px,min(21vw,20vh),156px); }
 @media (max-width:359px) {
     #game-header .studio { font-size:0; }
 }
-@media (max-height:500px) { html[lang=en] .arc-title h1 { font-size:64px; } }

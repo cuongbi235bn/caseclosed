@@ -15,30 +15,22 @@ def read(name):
     return (ROOT / name).read_text(encoding='utf-8')
 
 
-def segment(text, start, end):
-    i = text.index(start)
-    return text[i:text.index(end, i + len(start))]
-
-
-def portal(html, sdk):
-    # Use the very same controls and game screens as the offline client.
-    head = html[:html.index('<body>')]
-    head = re.sub(r'    <(?:meta property="og:|meta name="twitter:|link rel="manifest"|script defer|link [^>]*href="./css/intro.css")[^\n]*\n', '', head)
-    head = head.replace('CASECLOSED - Điệp Vụ Tối Mật', 'Relay 07 | BeeStudio').replace('CASECLOSED', 'Relay 07')
-    head = re.sub(r'<meta name="description".*?>', '<meta name="description" content="Run, jump and break the spy network in four pixel-art stages. Play solo or with a friend.">', head)
-    buttons = segment(html, '<button id="case-music"', '</button>') + '</button>\n'
-    buttons += segment(html, '<button type="button" id="lang-switch"', '</button>') + '</button>\n'
-    screens = segment(html, '<div id="contra-title-screen"', '<!-- ONLINE: MENU')
-    screens = re.sub(r' *<button onclick="switchScreen\(\'mode-screen\'\)">.*?</button>', '', screens)
-    dialog = segment(html, '<dialog id="custom-modal-overlay"', '</dialog>') + '</dialog>\n'
-    scripts = ['locale', 'core', 'music', 'arcade', 'arcade-art', 'progress']
+def relay(name, sdk=False):
+    """The portal edition of relay07/: English first, no service worker, ads only in the SDK build."""
+    files = re.findall(r"'\./([a-zA-Z0-9./_-]+)'", read('relay07/sw.js').split('];')[0])
+    files.remove('site.webmanifest')
+    files += ['THIRD_PARTY_NOTICES.txt', 'licenses/VT323.txt']
+    html = read('relay07/index.html').replace('<html lang="vi">', '<html lang="en" data-edition="portal">')
+    html = re.sub(r'    <link rel="manifest".*?\n', '', html)
+    html = html.replace('Game chạy và bắn pixel cho 1 đến 2 người: 10 màn, 10 trùm, 3 đặc vụ.', 'Pixel run and gun for 1 to 2 players: 10 stages, 10 bosses, 3 agents.')
+    html = html.replace('<title>Relay 07: Mật Tuyến</title>', '<title>Relay 07 | BeeStudio</title>')
     if sdk:
-        scripts.append('relay-platform')
-    tags = ''.join(f'<script src="./js/{name}.js"></script>\n' for name in scripts)
-    return head + '<body data-relay>\n' + buttons + screens + dialog + tags + '</body>\n</html>\n'
+        files.append('js/relay-platform.js')
+        html = html.replace('</body>', '    <script src="./js/relay-platform.js"></script>\n</body>')
+    pack(name, files, html, {}, ROOT / 'relay07')
 
 
-def build(name, english=False, arcade=False, sdk=False, itch_url=None):
+def build(name, english=False, itch_url=None):
     shell = read('sw.js')
     files = re.findall(r"'\./([a-zA-Z0-9./_-]+)'", shell.split('];')[0])
     assert 'index.html' in files and 'js/locale.js' in files
@@ -56,23 +48,18 @@ def build(name, english=False, arcade=False, sdk=False, itch_url=None):
         html = re.sub(r'    <link rel="manifest".*?\n', '', html)
         files.remove('site.webmanifest')
         files.append('licenses/PeerJS.txt')
-    elif arcade:
-        html = portal(html, sdk)
-        assert 'og:' not in html
-        files = [f for f in files if f not in {
-            'vendor/peerjs.min.js', 'js/reconnect.js', 'js/online.js', 'js/offline.js',
-            'js/words.js', 'js/english-words.js', 'skyline.js', 'title.svg', 'site.webmanifest', 'css/intro.css'}]
-        changes['THIRD_PARTY_NOTICES.txt'] = read('THIRD_PARTY_NOTICES.txt').split('PeerJS')[0]
-        if sdk:
-            files.append('js/relay-platform.js')
     else:
         files += ['sw.js', 'licenses/PeerJS.txt']
         if english:
             meta = json.loads(read('site.webmanifest'))
             meta.update(name='CASECLOSED - Undercover', lang='en',
-                        description='Play Who Is the Spy with friends or take on Relay 07 solo or in local co-op.')
+                        description='Play Who Is the Spy with friends on one phone or in an online room.')
             changes['site.webmanifest'] = json.dumps(meta, indent=2)
             changes['sw.js'] = shell.replace('caseclosed-shell-', 'caseclosed-en-shell-')
+    pack(name, files, html, changes, ROOT)
+
+
+def pack(name, files, html, changes, source):
     changes['index.html'] = html
     for link in re.findall(r'(?:src|href)="\./([^"?]+)', html):
         assert link in files, link
@@ -81,7 +68,7 @@ def build(name, english=False, arcade=False, sdk=False, itch_url=None):
         for path in sorted(files):
             assert '..' not in path and not path.startswith(('.', '/'))
             assert Path(path).suffix in {'.css', '.js', '.html', '.webmanifest', '.svg', '.png', '.woff2', '.txt'}
-            data = changes[path].encode() if path in changes else (ROOT / path).read_bytes()
+            data = changes[path].encode() if path in changes else (source / path).read_bytes()
             zipfile.writestr(path, data)
     with ZipFile(target) as built:
         assert built.testzip() is None and len(files) == len(set(files))
@@ -98,6 +85,6 @@ if __name__ == '__main__':
         raise SystemExit(0)
     build('CASECLOSED-VI')
     build('CASECLOSED-EN', english=True)
-    build('Relay-07-Basic', english=True, arcade=True)
+    relay('Relay-07-Basic')
     if args.sdk:
-        build('Relay-07-SDK-test', english=True, arcade=True, sdk=True)
+        relay('Relay-07-SDK-test', sdk=True)
