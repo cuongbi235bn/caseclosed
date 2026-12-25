@@ -1,11 +1,11 @@
 # Bộ phát hành BeeStudio
 
-Kho mã này có hai game riêng, không dùng chung tệp nào:
+CASECLOSED là một ứng dụng gồm hai phần chơi, vào từ cùng một menu:
 
-- **CASECLOSED: Ai là gián điệp** nằm ở thư mục gốc. Chơi chuyền tay hoặc online.
+- **Ai là gián điệp** nằm ở thư mục gốc. Chơi chuyền tay hoặc online.
 - **Relay 07: Mật Tuyến** nằm trọn trong `relay07/`. Game chạy và bắn, 10 màn, 1 đến 2 người trên một máy.
 
-Khi đưa cả kho lên một địa chỉ, Relay 07 nằm ở `/relay07/`. Muốn tách tên miền, tạo dự án Vercel thứ hai từ cùng kho và đặt Root Directory là `relay07`.
+Trên web, Relay 07 nằm ở `/relay07/` và có nút quay về menu chính. Hai phần dùng chung `site.webmanifest`, nên người chơi chỉ cài một ứng dụng. Khi sửa tệp trong `relay07/`, tăng số phiên bản trong `relay07/sw.js`; khi sửa phần còn lại, tăng trong `sw.js`.
 
 ## Chọn đúng tệp
 
@@ -13,9 +13,9 @@ Các tệp nằm trong `output/release`. Dùng gói ZIP mới nhất. Tránh t�
 
 | Tệp | Dùng cho |
 | --- | --- |
-| CASECLOSED-VI.zip | Trang web, mở bằng tiếng Việt ở lần chơi đầu |
+| CASECLOSED-VI.zip | Trang web có cả Relay 07, mở bằng tiếng Việt ở lần chơi đầu |
 | CASECLOSED-EN.zip | Cùng tính năng, mặc định tiếng Anh |
-| Relay-07-Basic.zip | Relay 07 cho cổng game, mặc định tiếng Anh, không có quảng cáo |
+| Relay-07-Basic.zip | Riêng Relay 07 cho cổng game, mặc định tiếng Anh, không có quảng cáo |
 | Relay-07-SDK-test.zip | Kiểm thử tích hợp CrazyGames riêng trong môi trường của nhà phát hành. Có tải SDK bên ngoài và có lệnh yêu cầu quảng cáo. Không dùng làm bản web hoặc bản Basic |
 | BeeStudio-Media.zip | Ảnh bìa, ảnh chụp trò chơi, hai video giới thiệu và nội dung mô tả |
 

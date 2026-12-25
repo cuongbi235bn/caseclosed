@@ -1,4 +1,4 @@
-const CACHE_NAME = 'caseclosed-shell-v23';
+const CACHE_NAME = 'caseclosed-shell-v24';
 const APP_SHELL = [
   './index.html',
   './css/game.css',

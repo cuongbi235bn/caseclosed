@@ -26,7 +26,8 @@ h1 { margin: 0; font-size: clamp(80px, min(25vw, 24vh), 190px); line-height: .85
 .menu button:is(:hover, :focus) { background: var(--raised); color: var(--gold); outline: none; }
 .menu button:is(:hover, :focus)::before { content: '▶'; position: absolute; left: 10px; font-size: 16px; line-height: 28px; }
 .menu button:disabled { opacity: .4; cursor: default; }
-#lang-switch { position: absolute; z-index: 2; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); min-width: 46px; height: 40px; background: var(--ink); border: 2px solid var(--edge); }
+:is(#lang-switch, #home) { position: absolute; z-index: 2; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); min-width: 46px; height: 40px; background: var(--ink); border: 2px solid var(--edge); }
+#home { right: auto; left: max(10px, env(safe-area-inset-left)); }
 
 /* Character select */
 #select-screen { gap: 16px; padding: 16px 12px; text-align: center; background: linear-gradient(#0c2730, var(--ink)); }

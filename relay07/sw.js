@@ -1,4 +1,4 @@
-const CACHE_NAME = 'relay07-shell-v1';
+const CACHE_NAME = 'relay07-shell-v2';
 const APP_SHELL = [
   './index.html',
   './css/relay.css',
@@ -13,7 +13,6 @@ const APP_SHELL = [
   './js/art.js',
   './js/render.js',
   './js/main.js',
-  './site.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',

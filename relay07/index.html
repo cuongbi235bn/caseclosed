@@ -13,13 +13,14 @@
     <title>Relay 07: Mật Tuyến</title>
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-    <link rel="manifest" href="./site.webmanifest">
+    <link rel="manifest" href="../site.webmanifest">
     <link rel="stylesheet" href="./fonts/vt323.css">
     <link rel="stylesheet" href="./css/relay.css">
 </head>
 <body>
     <main id="title-screen" class="screen">
         <canvas id="poster" width="480" height="270" aria-hidden="true"></canvas>
+        <button type="button" id="home" onclick="location.href='../index.html?lang='+GAME_LANG+'#menu'">← CASECLOSED</button>
         <button type="button" id="lang-switch" onclick="switchLanguage()" aria-label="Switch to English">EN</button>
         <div class="title-box">
             <p id="hi-score"></p>

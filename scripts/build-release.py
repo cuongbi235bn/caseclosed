@@ -15,15 +15,25 @@ def read(name):
     return (ROOT / name).read_text(encoding='utf-8')
 
 
-def relay(name, sdk=False):
-    """The portal edition of relay07/: English first, no service worker, ads only in the SDK build."""
+def relay_files():
     files = re.findall(r"'\./([a-zA-Z0-9./_-]+)'", read('relay07/sw.js').split('];')[0])
-    files.remove('site.webmanifest')
-    files += ['THIRD_PARTY_NOTICES.txt', 'licenses/VT323.txt']
-    html = read('relay07/index.html').replace('<html lang="vi">', '<html lang="en" data-edition="portal">')
-    html = re.sub(r'    <link rel="manifest".*?\n', '', html)
+    return files + ['THIRD_PARTY_NOTICES.txt', 'licenses/VT323.txt']
+
+
+def relay_page(portal):
+    """Relay 07 in English. The portal version has no manifest and no service worker."""
+    html = read('relay07/index.html').replace('<html lang="vi">', '<html lang="en">')
+    if portal:
+        html = html.replace('<html lang="en">', '<html lang="en" data-edition="portal">')
+        html = re.sub(r'    <link rel="manifest".*?\n', '', html)
     html = html.replace('Game chạy và bắn pixel cho 1 đến 2 người: 10 màn, 10 trùm, 3 đặc vụ.', 'Pixel run and gun for 1 to 2 players: 10 stages, 10 bosses, 3 agents.')
-    html = html.replace('<title>Relay 07: Mật Tuyến</title>', '<title>Relay 07 | BeeStudio</title>')
+    return html.replace('<title>Relay 07: Mật Tuyến</title>', '<title>Relay 07 | BeeStudio</title>')
+
+
+def relay(name, sdk=False):
+    """Relay 07 alone for game portals: no way back to CASECLOSED, ads only in the SDK build."""
+    files = relay_files()
+    html = re.sub(r'.*<button type="button" id="home".*\n', '', relay_page(portal=True))
     if sdk:
         files.append('js/relay-platform.js')
         html = html.replace('</body>', '    <script src="./js/relay-platform.js"></script>\n</body>')
@@ -35,9 +45,11 @@ def build(name, english=False, itch_url=None):
     files = re.findall(r"'\./([a-zA-Z0-9./_-]+)'", shell.split('];')[0])
     assert 'index.html' in files and 'js/locale.js' in files
     files += ['THIRD_PARTY_NOTICES.txt', 'licenses/Bootstrap.txt', 'licenses/NES.txt', 'licenses/VT323.txt']
+    files += ['relay07/' + path for path in relay_files()]
     html = read('index.html')
     changes = {}
     if english:
+        changes['relay07/index.html'] = relay_page(portal=bool(itch_url))
         html = html.replace('<html lang="vi">', '<html lang="en">')
         html = html.replace('Ai là gián điệp? Vào phòng chơi cùng bạn bè ngay trên trình duyệt.', 'Who is the spy? Join your friends in the browser.')
     if itch_url:
@@ -49,7 +61,7 @@ def build(name, english=False, itch_url=None):
         files.remove('site.webmanifest')
         files.append('licenses/PeerJS.txt')
     else:
-        files += ['sw.js', 'licenses/PeerJS.txt']
+        files += ['sw.js', 'relay07/sw.js', 'licenses/PeerJS.txt']
         if english:
             meta = json.loads(read('site.webmanifest'))
             meta.update(name='CASECLOSED - Undercover', lang='en',

@@ -43,6 +43,12 @@ async function check(browser, edition) {
     assert.equal(await p.getAttribute('html','lang'),lang);
     if (web) {
         await p.waitForFunction(()=>navigator.serviceWorker.controller);
+        assert(await p.evaluate(async()=>{
+            for (let i=0;i<100;i++) {
+                if ((await navigator.serviceWorker.getRegistration('./relay07/'))?.active) return true;
+                await new Promise(resolve=>setTimeout(resolve,100));
+            }
+        }),'Relay 07 is saved for offline play from the main menu');
         await p.context().setOffline(true);
         await p.reload();
         await p.click('#intro-skip');
@@ -52,14 +58,21 @@ async function check(browser, edition) {
         await p.keyboard.press('Escape');
         await p.click('#lang-switch');
         await p.waitForSelector('html[lang='+(lang==='en'?'vi':'en')+'] #mode-screen.active');
-        assert.equal(await p.locator('.mode-card').count(),2);
+        await p.click('.arcade');
+        await p.click('#start');
+        await p.click('[data-hero=Dan]');
+        await p.waitForFunction(()=>G.running && G.tick>3);
+        await p.click('#pause');
+        await p.click('#pause-menu button:last-child');
+        await p.click('#home');
+        await p.waitForSelector('#mode-screen.active');
         assert.deepEqual(errors,[]);
-        console.log('PASS',edition,'offline, audio, privacy, switch');
+        console.log('PASS',edition,'offline, audio, privacy, switch, Relay 07 and back');
         await p.close();
         return;
     } else {
         assert.equal(await p.evaluate(()=>typeof Peer), 'undefined');
-        assert.equal(await p.locator('#mode-screen').count(),0);
+        assert.equal(await p.locator('#mode-screen, #home').count(),0);
         await p.click('#title-screen [onclick="showHelp()"]');
         await p.keyboard.press('Escape');
     }

@@ -57,8 +57,7 @@ document.addEventListener('keydown', e => {
 });
 """)
 core = splice(core, 'function enterOnline()', 'let modalConfirmCallback')
-core = splice(core, "    drawPixelArt('om-dan'", "document.addEventListener('visibilitychange'", """    drawPixelArt('mode-kid', spriteKid, 8);
-    if (location.hash === '#menu' || readProgress('sessionStorage', CASE_SLOT)) switchScreen('mode-screen');
+core = splice(core, "    drawPixelArt('om-dan'", "document.addEventListener('visibilitychange'", """    if (location.hash === '#menu' || readProgress('sessionStorage', CASE_SLOT)) switchScreen('mode-screen');
 });
 
 """)

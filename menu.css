@@ -71,7 +71,7 @@ button:focus:not(:focus-visible) { outline: none; } /* nes.css để lại viề
 }
 .game-title p::before,.game-title p::after { content:''; width:42px; height:4px; background:#ff543c; }
 .mode-cards {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width:min(100%,640px);
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width:min(100%,900px);
     position:relative; --stage:clamp(116px,17vh,164px); isolation:isolate;
 }
 .mode-cards::before {
@@ -117,6 +117,7 @@ button:focus:not(:focus-visible) { outline: none; } /* nes.css để lại viề
 @media (prefers-reduced-motion:no-preference) {
     .mode-card .portrait canvas { animation: idle-agent 2s steps(1) infinite; }
     .mode-card.online .portrait canvas { animation-delay:-.6s; }
+    .mode-card.arcade .portrait canvas { animation-delay:-1.25s; }
     .mode-card.chosen .portrait canvas { animation: selected-agent 1.4s steps(5) infinite; }
     .mode-card.chosen strong::before { animation: cursor-hop .7s steps(2) infinite alternate; }
 }

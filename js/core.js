@@ -752,6 +752,7 @@ document.addEventListener("DOMContentLoaded", () => {
     syncMusicButton();
     drawPixelArt('mode-dan', spriteDetective, 8);
     drawPixelArt('mode-spy', spriteSpy, 8);
+    drawPixelArt('mode-kid', spriteKid, 8);
     drawPixelArt('om-dan', spriteDetective, 5);
     drawPixelArt('om-spy', spriteSpy, 5);
     drawPixelArt('om-kid', spriteKid, 5);
@@ -774,6 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 if (!document.body.dataset.invitePage && location.protocol !== 'file:' && 'serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./relay07/sw.js').catch(() => {}); // Relay 07 cũng chơi được khi mất mạng, dù chưa mở lần nào
     });
 }
 
