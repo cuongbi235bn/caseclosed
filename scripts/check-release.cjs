@@ -45,7 +45,8 @@ async function check(browser, edition) {
         await p.waitForFunction(()=>navigator.serviceWorker.controller);
         assert(await p.evaluate(async()=>{
             for (let i=0;i<100;i++) {
-                if ((await navigator.serviceWorker.getRegistration('./relay07/'))?.active) return true;
+                const saved = await navigator.serviceWorker.getRegistration('./relay07/');
+                if (saved?.active && saved.scope.endsWith('/relay07/')) return true; // the root scope matches too
                 await new Promise(resolve=>setTimeout(resolve,100));
             }
         }),'Relay 07 is saved for offline play from the main menu');
